@@ -75,7 +75,7 @@ h2{font-size:clamp(28px,3.4vw,40px);font-weight:800}
     <p class="kicker">Masterclass virtual y gratuita · Life City BIM Management Hub</p>
     <h1><span>BIM RIGHT</span><span style="color:var(--g)">BIM NOW</span></h1>
     <p class="lede">Una sesión para hacer BIM bien hecho y hacerlo hoy: coordinación en Revit, revisión de IFC con BIMvision, plugins propios en Revit y Revit conectado a la inteligencia artificial por medio del MCP.</p>
-    <div class="ctas"><a class="btn" href="https://calendar.google.com/calendar/event?action=TEMPLATE&amp;tmeid=MWNkZHJuN3RiMzBpczZ2NnA3NDZjdm11amogcHJveWVjdG9zQGxpZmVjaXR5LmNvbS5jbw&amp;tmsrc=proyectos%40lifecity.com.co">Reservar mi cupo en el calendario</a><a class="btn alt" href="#temario">Ver temario</a></div>
+    <div class="ctas"><a class="btn" href="#inscripcion">Inscribirme gratis</a><a class="btn alt" href="#temario">Ver temario</a></div>
    </div>
    <div class="tb" role="group" aria-label="Datos de la masterclass">
     <div class="row"><div class="c full"><span class="k">Proyecto</span><span class="big">Masterclass BIM RIGHT – BIM NOW</span></div></div>
@@ -169,19 +169,56 @@ h2{font-size:clamp(28px,3.4vw,40px);font-weight:800}
 
 <style>
 .ins{background:var(--g);color:#fff}
-.igrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:28px;align-items:center}
+.igrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
 .ins p{margin:12px 0 0;max-width:38em}
-.ins .btn{background:#fff;color:var(--g);border-color:#fff}
-.ins ol{margin:14px 0 0;padding-left:20px}
+.ins ol{margin:16px 0 0;padding-left:20px}
+.ins ol li{margin-bottom:6px}
+.form{background:var(--panel);color:var(--ink);border:2px solid var(--ink);padding:clamp(18px,3vw,28px);display:grid;gap:16px}
+.form h3{font-size:24px;font-weight:800}
+.field{display:grid;gap:6px}
+.field label{font-weight:600;font-size:15px}
+.field input{font:inherit;font-size:16px;min-height:48px;padding:10px 12px;border:1.5px solid var(--mute);border-radius:4px;background:var(--bg);color:var(--ink);width:100%}
+.field input:focus-visible{outline:3px solid var(--g);outline-offset:1px;border-color:var(--g)}
+.field input[aria-invalid=true]{border-color:var(--red)}
+.err{color:var(--red);font-size:14px;min-height:1em;margin:0}
+.form .btn{width:100%;justify-content:center;border:0;cursor:pointer;font:inherit;font-weight:600;font-size:17px}
+.form .btn[disabled]{opacity:.6;cursor:progress}
+.small{font-size:14px;color:var(--mute);margin:0}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.done{display:grid;gap:14px}
+.done .btn{width:100%;justify-content:center}
+.done .btn.alt{background:transparent;color:var(--g);border:2px solid var(--g)}
+.ok{display:flex;gap:12px;align-items:center}
+.ok svg{flex:none;width:40px;height:40px}
 @media(max-width:760px){.igrid{grid-template-columns:1fr}}
 </style>
 <section class="band ins" id="inscripcion">
  <div class="wrap igrid">
   <div>
-   <h2>Reserva tu cupo para mañana a las 12:00 m.</h2>
-   <ol><li>Abre el botón y guarda el evento en tu Google Calendar.</li><li>El enlace de conexión queda dentro del evento.</li><li>Conéctate 5 minutos antes, viernes 4 de diciembre, hora Colombia.</li></ol>
+   <h2>Inscríbete para mañana a las 12:00 m.</h2>
+   <p>Déjanos tu nombre y correo. Te llega de inmediato la confirmación con:</p>
+   <ol><li>El enlace para guardar el evento en tu calendario, con la conexión a la sesión.</li><li>El acceso al dashboard del curso BIM: videos de Revit, MEP, coordinación y Navisworks.</li><li>Las skills de Claude del Clash Resolver para descargar.</li></ol>
+   <p style="font-size:15px">Virtual y sin costo. Preguntas: proyectos@lifecity.com.co</p>
   </div>
-  <div><a class="btn" href="https://calendar.google.com/calendar/event?action=TEMPLATE&amp;tmeid=MWNkZHJuN3RiMzBpczZ2NnA3NDZjdm11amogcHJveWVjdG9zQGxpZmVjaXR5LmNvbS5jbw&amp;tmsrc=proyectos%40lifecity.com.co">Agregar a mi calendario</a><p style="font-size:15px">Virtual y sin costo. Preguntas: proyectos@lifecity.com.co</p></div>
+  <div class="form" id="formBox">
+   <form id="reg" novalidate>
+    <div style="display:grid;gap:16px">
+     <h3>Registro</h3>
+     <div class="field"><label for="nombre">Nombre completo</label><input id="nombre" name="nombre" autocomplete="name" required maxlength="120"></div>
+     <div class="field"><label for="correo">Correo electrónico</label><input id="correo" name="correo" type="email" autocomplete="email" inputmode="email" required maxlength="160"></div>
+     <div class="hp" aria-hidden="true"><label for="empresa">Empresa</label><input id="empresa" name="empresa" tabindex="-1" autocomplete="off"></div>
+     <p class="err" id="err" role="alert"></p>
+     <button class="btn" type="submit" id="send">Inscribirme gratis</button>
+     <p class="small">Usamos tu correo solo para enviarte la información de esta masterclass.</p>
+    </div>
+   </form>
+   <div class="done" id="done" hidden>
+    <div class="ok"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="var(--g)"/><path d="M12 20l6 6 11-12" stroke="#fff" stroke-width="3.5" fill="none"/></svg><h3 id="doneTitle">Inscripción confirmada</h3></div>
+    <p style="margin:0;color:var(--ink)" id="doneMsg"></p>
+    <a class="btn" href="https://calendar.google.com/calendar/event?action=TEMPLATE&amp;tmeid=MWNkZHJuN3RiMzBpczZ2NnA3NDZjdm11amogcHJveWVjdG9zQGxpZmVjaXR5LmNvbS5jbw&amp;tmsrc=proyectos%40lifecity.com.co">Agregar a mi calendario</a>
+    <a class="btn alt" href="https://proyectos-lifecity.github.io/cursos-bim/">Abrir el dashboard del curso</a>
+   </div>
+  </div>
  </div>
 </section>
 
@@ -241,6 +278,37 @@ const draw=()=>{
 };
 const ro=new ResizeObserver(draw);ro.observe(s);
 const mo=new MutationObserver(draw);mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+}
+
+{
+/* URL de la aplicación web de Google Apps Script (registro/Code.gs). Ver registro/README.md */
+const REGISTRO_URL = '';
+const f=document.getElementById('reg'),err=document.getElementById('err'),send=document.getElementById('send');
+const ok=(v)=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
+f.addEventListener('submit',async(ev)=>{
+ ev.preventDefault();
+ const nombre=f.nombre.value.trim(),correo=f.correo.value.trim();
+ f.nombre.setAttribute('aria-invalid',!nombre);f.correo.setAttribute('aria-invalid',!ok(correo));
+ if(!nombre){err.textContent='Escribe tu nombre.';f.nombre.focus();return}
+ if(!ok(correo)){err.textContent='Revisa el correo, parece incompleto.';f.correo.focus();return}
+ err.textContent='';send.disabled=true;send.textContent='Enviando…';
+ const first=nombre.split(' ')[0];
+ const msg=document.getElementById('doneMsg');
+ try{
+  if(REGISTRO_URL){
+   const body=new URLSearchParams({nombre,correo,empresa:f.empresa.value,origen:'landing'});
+   await fetch(REGISTRO_URL,{method:'POST',mode:'no-cors',body});
+   msg.textContent=first+', te enviamos la confirmación a '+correo+'. Si no la ves en unos minutos, revisa spam o promociones.';
+  }else{
+   msg.textContent=first+', guarda el evento en tu calendario y entra al dashboard del curso.';
+  }
+  f.hidden=true;document.getElementById('done').hidden=false;
+  try{localStorage.setItem('bimright-reg',JSON.stringify({nombre,correo}))}catch(e){}
+ }catch(e){
+  err.textContent='No pudimos registrarte. Revisa tu conexión e inténtalo de nuevo.';
+ }finally{send.disabled=false;send.textContent='Inscribirme gratis'}
+});
+try{const r=JSON.parse(localStorage.getItem('bimright-reg')||'null');if(r&&r.nombre){f.nombre.value=r.nombre;f.correo.value=r.correo}}catch(e){}
 }
 </script>
 </body>

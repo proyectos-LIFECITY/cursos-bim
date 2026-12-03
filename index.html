@@ -75,6 +75,12 @@
   .thumb .ck{position:absolute;right:4px;bottom:4px;background:var(--ok);color:#fff;border-radius:99px;font-size:11px;padding:1px 6px;font-weight:700}
   .vid .tt{flex:1;min-width:0;font-size:13px;line-height:1.3;font-weight:600}
   .chip{display:inline-block;margin-top:4px;font-size:10.5px;font-weight:700;color:var(--navy-3);background:#e4ecfb;border-radius:99px;padding:2px 7px}
+  .dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:10px}
+  .dlc{border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+  .dlc b{color:var(--navy);font-size:14px}
+  .dlc p{margin:0;font-size:13px;color:#3a475f;line-height:1.45;flex:1}
+  .dlc .btn{align-self:flex-start}
+  @media (max-width:640px){.dl{grid-template-columns:1fr}}
   footer{background:var(--navy);color:#9fb0d6;text-align:center;font-size:11px;letter-spacing:.06em;padding:8px}
   .menu-btn{display:none}
   @media (max-width:1100px){
@@ -134,6 +140,14 @@
         <h3>📝 Mis notas de este módulo</h3>
         <textarea id="notes" placeholder="Atajos, comandos, dudas para la coordinación…"></textarea>
         <div class="muted">Se guardan automáticamente en este dispositivo. <a href="#" id="reset">Reiniciar mi progreso</a></div>
+      </section>
+      <section class="box" id="descargas">
+        <h3>⬇ Descargas · Skills de Claude del Clash Resolver</h3>
+        <p class="muted" style="margin:0">Skills de Life City para resolver interferencias en Revit con Claude. Requieren el conector MCP <b>revit-claude</b> instalado en Revit. Descarga el archivo .skill y agrégalo como skill en Claude.</p>
+        <div class="dl">
+          <div class="dlc"><b>LC · Resolver interferencias</b><p>Detecta choques entre un modelo anfitrión y un vínculo con la geometría de Revit, genera reporte PDF/Excel y un dashboard 3D para decidir cada incidencia, y aplica la solución (puentes de conduit, desplazamientos) con verificación por nivel.</p><a class="btn primary" href="descargas/lc-resolver-interferencias.skill" download>Descargar .skill · 32 KB</a></div>
+          <div class="dlc"><b>LC · Gamificación de interferencias</b><p>Núcleo de misiones, puntos y aprobación para resolver incidencias MEP paso a paso: pendientes, conectores, jacuzzis o clashes, con revisión en 3D antes de seguir.</p><a class="btn primary" href="descargas/lc-gamificacion-interferencias.skill" download>Descargar .skill · 5 KB</a></div>
+        </div>
       </section>
     </div>
 

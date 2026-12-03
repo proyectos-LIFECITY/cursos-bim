@@ -1,0 +1,128 @@
+/**
+ * Registro BIM RIGHT – BIM NOW · Life City BIM Management Hub
+ *
+ * Recibe el formulario de la landing (nombre, correo), guarda la inscripción
+ * en una hoja de Google Sheets y envía el correo de confirmación con el
+ * enlace al calendario y al dashboard del curso.
+ *
+ * Despliegue: ver registro/README.md
+ */
+
+const CONFIG = {
+  evento: 'BIM RIGHT – BIM NOW',
+  fechaTexto: 'viernes 4 de diciembre de 2026, 12:00 m. (hora Colombia)',
+  calendario: 'https://calendar.google.com/calendar/event?action=TEMPLATE&tmeid=MWNkZHJuN3RiMzBpczZ2NnA3NDZjdm11amogcHJveWVjdG9zQGxpZmVjaXR5LmNvbS5jbw&tmsrc=proyectos%40lifecity.com.co',
+  dashboard: 'https://proyectos-lifecity.github.io/cursos-bim/',
+  landing: 'https://proyectos-lifecity.github.io/cursos-bim/bim-right-bim-now/',
+  remitente: 'Life City BIM Management Hub',
+  responderA: 'proyectos@lifecity.com.co',
+  hoja: 'Inscritos'
+};
+
+function doPost(e) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const p = (e && e.parameter) || {};
+    const nombre = String(p.nombre || '').trim().slice(0, 120);
+    const correo = String(p.correo || '').trim().toLowerCase().slice(0, 160);
+    if (p.empresa) return json_({ ok: true }); // campo trampa anti-bots
+    if (!nombre || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(correo)) {
+      return json_({ ok: false, error: 'Nombre o correo no válido' });
+    }
+
+    const sh = hoja_();
+    const correos = sh.getLastRow() > 1
+      ? sh.getRange(2, 3, sh.getLastRow() - 1, 1).getValues().map(r => String(r[0]))
+      : [];
+    const yaInscrito = correos.indexOf(correo) !== -1;
+    if (!yaInscrito) {
+      sh.appendRow([new Date(), nombre, correo, String(p.origen || 'landing')]);
+    }
+
+    enviarCorreo_(nombre, correo);
+    return json_({ ok: true, duplicado: yaInscrito });
+  } catch (err) {
+    return json_({ ok: false, error: String(err) });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function doGet() {
+  return json_({ ok: true, servicio: 'registro ' + CONFIG.evento });
+}
+
+function hoja_() {
+  const props = PropertiesService.getScriptProperties();
+  let id = props.getProperty('SHEET_ID');
+  let ss;
+  if (id) {
+    ss = SpreadsheetApp.openById(id);
+  } else {
+    ss = SpreadsheetApp.create('Inscritos · ' + CONFIG.evento);
+    props.setProperty('SHEET_ID', ss.getId());
+  }
+  let sh = ss.getSheetByName(CONFIG.hoja);
+  if (!sh) {
+    sh = ss.getSheets()[0];
+    sh.setName(CONFIG.hoja);
+    sh.appendRow(['Fecha de inscripción', 'Nombre', 'Correo', 'Origen']);
+    sh.setFrozenRows(1);
+  }
+  return sh;
+}
+
+function enviarCorreo_(nombre, correo) {
+  const n = escapar_(nombre.split(' ')[0]);
+  const asunto = 'Inscripción confirmada · Masterclass ' + CONFIG.evento;
+  const html = `
+  <div style="font-family:Arial,Helvetica,sans-serif;max-width:560px;margin:0 auto;color:#0e1714">
+    <div style="border:2px solid #0e1714">
+      <div style="background:#0b6b45;color:#ffffff;padding:20px 24px">
+        <div style="font-size:13px">Life City BIM Management Hub</div>
+        <div style="font-size:28px;font-weight:800;line-height:1.1;margin-top:6px">BIM RIGHT – BIM NOW</div>
+      </div>
+      <div style="padding:22px 24px;font-size:15px;line-height:1.55">
+        <p style="margin:0 0 12px">Hola ${n}, tu inscripción a la masterclass quedó confirmada.</p>
+        <table style="border-collapse:collapse;width:100%;font-size:15px;margin:6px 0 18px">
+          <tr><td style="border-top:1px solid #0e1714;padding:8px 0;color:#4d5a55;width:110px">Fecha</td><td style="border-top:1px solid #0e1714;padding:8px 0"><b>${CONFIG.fechaTexto}</b></td></tr>
+          <tr><td style="border-top:1px solid #0e1714;padding:8px 0;color:#4d5a55">Modalidad</td><td style="border-top:1px solid #0e1714;padding:8px 0">Virtual y gratuita</td></tr>
+          <tr><td style="border-top:1px solid #0e1714;border-bottom:1px solid #0e1714;padding:8px 0;color:#4d5a55">Temario</td><td style="border-top:1px solid #0e1714;border-bottom:1px solid #0e1714;padding:8px 0">Coordinación en Revit · BIMvision e IFC · Plugins propios en Revit · Revit + Claude vía MCP</td></tr>
+        </table>
+        <p style="margin:0 0 10px"><b>1.</b> Guarda el evento en tu calendario. El enlace de conexión está dentro del evento.</p>
+        <p style="margin:0 0 18px"><a href="${CONFIG.calendario}" style="display:inline-block;background:#0b6b45;color:#ffffff;text-decoration:none;font-weight:bold;padding:12px 20px">Agregar a mi calendario</a></p>
+        <p style="margin:0 0 10px"><b>2.</b> Entra al dashboard del curso BIM: videos de Revit, MEP, coordinación y Navisworks, y las skills de Claude del Clash Resolver para descargar.</p>
+        <p style="margin:0 0 18px"><a href="${CONFIG.dashboard}" style="display:inline-block;border:2px solid #0b6b45;color:#0b6b45;text-decoration:none;font-weight:bold;padding:10px 18px">Abrir el dashboard del curso</a></p>
+        <p style="margin:0;color:#4d5a55;font-size:13px">Conéctate 5 minutos antes. Si tienes preguntas, responde a este correo.<br>Juan David Barona · Life City BIM Management Hub · Cali, Colombia</p>
+      </div>
+    </div>
+  </div>`;
+  const texto = `Hola ${nombre.split(' ')[0]}, tu inscripción a la masterclass ${CONFIG.evento} quedó confirmada.\n\n` +
+    `Fecha: ${CONFIG.fechaTexto}\nModalidad: virtual y gratuita\n\n` +
+    `Agrega el evento a tu calendario (el enlace de conexión está dentro): ${CONFIG.calendario}\n\n` +
+    `Dashboard del curso BIM y descargas de skills: ${CONFIG.dashboard}\n\n` +
+    `Juan David Barona · Life City BIM Management Hub`;
+  MailApp.sendEmail({
+    to: correo,
+    subject: asunto,
+    body: texto,
+    htmlBody: html,
+    name: CONFIG.remitente,
+    replyTo: CONFIG.responderA
+  });
+}
+
+function escapar_(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function json_(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+
+/** Ejecuta esta función una vez desde el editor para autorizar permisos y probar el correo. */
+function probar() {
+  hoja_();
+  enviarCorreo_('Prueba', CONFIG.responderA);
+}
