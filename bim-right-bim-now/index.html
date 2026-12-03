@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BIM RIGHT – BIM NOW</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion, but serious: a professional masterclass invitation from a BIM consultancy
+   IDEA a construction drawing sheet: grid paper, title block (rótulo), revision marks, clash bubble
+   PICTURE axonometric MEP crossing: beam, duct, pipe, conduits; one clash ringed in red, resolved, linked to the AI
+   COLOUR paper white / deep plan-ink night, ink #0e1714, Life City green #0b6b45, clash red #d62f1f
+   TYPE Archivo 800 display + Archivo text, Plex Mono only for coordinates in the title block
+   LAYOUT title across the top, picture full width beneath with the title block docked right; phone: title, picture, block */
+:root{color-scheme:light dark;--bg:light-dark(#fbfcfa,#0b1311);--ink:light-dark(#0e1714,#e9efec);--mute:light-dark(#4d5a55,#a3b2ab);--line:light-dark(#d9e0dc,#22302b);--grid:light-dark(#e9eeeb,#13201c);--g:light-dark(#0b6b45,#3fbf85);--gs:light-dark(#e3f2ea,#10261d);--red:#d62f1f;--panel:light-dark(#ffffff,#101b17)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{line-height:1.05;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h2{font-size:clamp(28px,3.4vw,40px);font-weight:800}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 24px;background:var(--g);color:#fff;font-weight:600;font-size:17px;text-decoration:none;border-radius:4px;border:2px solid var(--g)}
+.btn:hover{filter:brightness(1.08)}.btn:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.btn.alt{background:transparent;color:var(--g)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding-block:18px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;color:var(--ink);text-decoration:none}
+.brand svg{width:30px;height:30px}
+.brand small{display:block;font-weight:500;font-size:13px;color:var(--mute)}
+.top nav{display:flex;gap:20px;flex-wrap:wrap}
+.top nav a{color:var(--ink);text-decoration:none;font-size:15px}
+.top nav a:hover{color:var(--g)}
+@media(max-width:600px){.top nav{display:none}}
+</style>
+<header class="band top wrap" style="padding-block:18px">
+  <a class="brand" href="#inicio"><svg viewBox="0 0 30 30" aria-hidden="true"><rect x="1" y="1" width="28" height="28" rx="3" fill="var(--g)"/><path d="M8 7v16h14" stroke="#fff" stroke-width="3" fill="none"/><circle cx="20" cy="11" r="3.2" fill="#fff"/></svg><span>Life City<small>BIM Management Hub</small></span></a>
+  <nav><a href="#temario">Temario</a><a href="#para-quien">Para quién</a><a href="#ponente">Ponente</a><a href="#inscripcion">Inscripción</a></nav>
+</header>
+
+<style>
+.hero{background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:32px 32px;padding-bottom:0}
+.hgrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(20px,4vw,56px);align-items:end}
+.kicker{font-size:17px;color:var(--g);font-weight:600;margin:0 0 14px}
+.hero h1{font-size:clamp(52px,8.6vw,112px);font-weight:800;line-height:.92;letter-spacing:-.035em}
+.hero h1 span{display:block}
+.lede{font-size:clamp(17px,1.6vw,20px);max-width:36em;margin:22px 0 26px;color:var(--ink)}
+.ctas{display:flex;gap:12px;flex-wrap:wrap}
+.tb{background:var(--panel);border:2px solid var(--ink);font-size:15px}
+.tb .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-top:1px solid var(--ink)}
+.tb .row:first-child{border-top:0}
+.tb .c{padding:10px 14px}
+.tb .c+.c{border-left:1px solid var(--ink)}
+.tb .c.full{grid-column:1/-1}
+.tb .k{font:500 13px "IBM Plex Mono",monospace;color:var(--mute);display:block}
+.tb .v{font-weight:600;font-size:17px;white-space:nowrap}
+.tb .big{font-size:clamp(26px,3vw,34px);font-weight:800;line-height:1.05}
+.tb .count{background:var(--g);color:#fff}
+.tb .count .k{color:#d5efe2}
+.fig{position:relative;height:clamp(300px,34vw,440px);margin-top:clamp(20px,3vw,40px)}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+@media(max-width:860px){.hgrid{grid-template-columns:1fr}.fig{height:300px}}
+</style>
+<section class="band hero" id="inicio">
+ <div class="wrap">
+  <div class="hgrid">
+   <div>
+    <p class="kicker">Masterclass virtual y gratuita · Life City BIM Management Hub</p>
+    <h1><span>BIM RIGHT</span><span style="color:var(--g)">BIM NOW</span></h1>
+    <p class="lede">Una sesión para hacer BIM bien hecho y hacerlo hoy: coordinación en Revit, revisión de IFC con BIMvision, plugins propios en Revit y Revit conectado a la inteligencia artificial por medio del MCP.</p>
+    <div class="ctas"><a class="btn" href="https://calendar.google.com/calendar/event?action=TEMPLATE&amp;tmeid=MWNkZHJuN3RiMzBpczZ2NnA3NDZjdm11amogcHJveWVjdG9zQGxpZmVjaXR5LmNvbS5jbw&amp;tmsrc=proyectos%40lifecity.com.co">Reservar mi cupo en el calendario</a><a class="btn alt" href="#temario">Ver temario</a></div>
+   </div>
+   <div class="tb" role="group" aria-label="Datos de la masterclass">
+    <div class="row"><div class="c full"><span class="k">Proyecto</span><span class="big">Masterclass BIM RIGHT – BIM NOW</span></div></div>
+    <div class="row"><div class="c"><span class="k">Fecha</span><span class="v">Viernes 4 dic. 2026</span></div><div class="c"><span class="k">Hora</span><span class="v">12:00 m. (COT)</span></div></div>
+    <div class="row"><div class="c"><span class="k">Modalidad</span><span class="v">Virtual</span></div><div class="c"><span class="k">Valor</span><span class="v">Gratuita</span></div></div>
+    <div class="row"><div class="c"><span class="k">Dicta</span><span class="v">Juan David Barona</span></div><div class="c"><span class="k">Organiza</span><span class="v">Life City</span></div></div>
+    <div class="row"><div class="c full count"><span class="k">Inicia en</span><span class="big" id="cd">—</span></div></div>
+   </div>
+  </div>
+  <div class="fig" aria-label="Cruce de redes MEP con una interferencia detectada y resuelta">
+   <svg id="pic" role="img"></svg>
+  </div>
+ </div>
+</section>
+
+<style>
+.temas{background:var(--panel);border-top:1px solid var(--line)}
+.thead{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:end;margin-bottom:28px}
+.thead p{margin:0;color:var(--mute);max-width:34em}
+.mods{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:2px solid var(--ink)}
+.mod{padding:22px 20px 24px;border-left:1px solid var(--ink);display:flex;flex-direction:column;gap:10px}
+.mod:first-child{border-left:0}
+.mod .tag{font:500 13px "IBM Plex Mono",monospace;color:var(--g)}
+.mod h3{font-size:22px;font-weight:800}
+.mod p{margin:0;font-size:16px}
+.mod ul{margin:0;padding-left:18px;font-size:15px;color:var(--mute)}
+.mod svg{width:52px;height:52px}
+@media(max-width:980px){.mods{grid-template-columns:repeat(2,minmax(0,1fr))}.mod:nth-child(3){border-left:0}.mod:nth-child(n+3){border-top:1px solid var(--ink)}}
+@media(max-width:600px){.thead{grid-template-columns:1fr}.mods{grid-template-columns:1fr}.mod{border-left:0}.mod+.mod{border-top:1px solid var(--ink)}}
+</style>
+<section class="band temas" id="temario">
+ <div class="wrap">
+  <div class="thead"><h2>Lo que vamos a ver, de la coordinación a la IA</h2><p>Cuatro bloques en orden de trabajo: primero el modelo bien coordinado, después cómo revisarlo fuera de Revit, cómo automatizarlo y cómo hacerle preguntas con IA.</p></div>
+  <div class="mods">
+   <article class="mod"><svg viewBox="0 0 52 52" aria-hidden="true"><rect x="4" y="10" width="44" height="8" fill="var(--mute)"/><rect x="20" y="4" width="10" height="44" fill="var(--g)"/><circle cx="25" cy="14" r="9" fill="none" stroke="var(--red)" stroke-width="3"/></svg><span class="tag">Bloque 1</span><h3>Coordinación en Revit</h3><p>Conceptos básicos para que las disciplinas encajen antes de llegar a obra.</p><ul><li>Vínculos, niveles y ejes compartidos</li><li>Sistemas MEP y lógica de redes</li><li>Detección y lectura de interferencias</li></ul></article>
+   <article class="mod"><svg viewBox="0 0 52 52" aria-hidden="true"><path d="M26 4 46 15v22L26 48 6 37V15z" fill="var(--gs)" stroke="var(--g)" stroke-width="2.5"/><path d="M6 15l20 11 20-11M26 26v22" stroke="var(--g)" stroke-width="2.5" fill="none"/></svg><span class="tag">Bloque 2</span><h3>BIMvision y el IFC</h3><p>Programas complementarios para revisar el modelo sin depender de Revit.</p><ul><li>Visualizar y navegar archivos IFC</li><li>Consultar propiedades de los elementos</li><li>Compartir revisiones con quien no usa Revit</li></ul></article>
+   <article class="mod"><svg viewBox="0 0 52 52" aria-hidden="true"><rect x="5" y="9" width="42" height="34" rx="3" fill="none" stroke="var(--ink)" stroke-width="2.5"/><path d="M17 20l-6 6 6 6M35 20l6 6-6 6M29 17l-6 18" stroke="var(--g)" stroke-width="3" fill="none"/></svg><span class="tag">Bloque 3</span><h3>Plugins propios en Revit</h3><p>Cómo pasar de una tarea repetitiva a un botón en la cinta de Revit.</p><ul><li>Qué se puede automatizar con la API</li><li>Estructura de un plugin en C#</li><li>Ejemplos reales de modelado MEP</li></ul></article>
+   <article class="mod"><svg viewBox="0 0 52 52" aria-hidden="true"><rect x="3" y="16" width="18" height="20" fill="var(--ink)"/><circle cx="40" cy="26" r="9" fill="var(--g)"/><path d="M21 26h10" stroke="var(--red)" stroke-width="3" stroke-dasharray="3 3"/></svg><span class="tag">Bloque 4</span><h3>Revit + Claude vía MCP</h3><p>La inteligencia artificial conectada a Revit para leer el modelo y responder.</p><ul><li>Qué es el MCP y cómo se conecta</li><li>Extraer parámetros, cantidades y elementos</li><li>Demostración en un modelo real</li></ul></article>
+  </div>
+ </div>
+</section>
+
+<style>
+.aud{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(24px,4vw,56px)}
+.list{display:grid;gap:0;border-top:2px solid var(--ink)}
+.li{display:grid;grid-template-columns:minmax(0,14em) minmax(0,1fr);gap:20px;padding:18px 0;border-bottom:1px solid var(--line)}
+.li b{font-size:18px}
+.li span{color:var(--mute)}
+.vals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:28px}
+.val{background:var(--gs);padding:16px;border-radius:4px}
+.val b{display:block;font-size:18px;color:var(--g)}
+.val span{font-size:15px}
+@media(max-width:760px){.aud{grid-template-columns:1fr}.li{grid-template-columns:1fr;gap:4px}}
+@media(max-width:480px){.vals{grid-template-columns:1fr}}
+</style>
+<section class="band" id="para-quien">
+ <div class="wrap aud">
+  <div>
+   <h2>Para quién es</h2>
+   <p style="color:var(--mute);margin:16px 0 0">Para quienes modelan, coordinan o reciben modelos y necesitan que lo que está en Revit sea lo que se construye.</p>
+   <div class="vals"><div class="val"><b>Precisión</b><span>Cada elemento en su sitio y con su información.</span></div><div class="val"><b>Seriedad</b><span>Procesos claros y entregables que se pueden revisar.</span></div><div class="val"><b>Excelencia</b><span>Coordinar en diseño para no improvisar en obra.</span></div></div>
+  </div>
+  <div class="list">
+   <div class="li"><b>Modeladores y coordinadores BIM</b><span>Ordenar vínculos y sistemas, encontrar interferencias antes y automatizar lo que hoy se hace a mano.</span></div>
+   <div class="li"><b>Ingenieros y arquitectos MEP</b><span>Ver cómo sus redes conviven con estructura y arquitectura, y revisar modelos IFC sin licencia de Revit.</span></div>
+   <div class="li"><b>Constructoras y gerentes de proyecto</b><span>Entender qué exigir en un modelo coordinado y cómo la IA ya puede sacar información del modelo en minutos.</span></div>
+  </div>
+ </div>
+</section>
+
+<style>
+.pon{background:var(--ink);color:var(--bg)}
+.pgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.pon p{margin:14px 0 0;max-width:36em}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid color-mix(in srgb,var(--bg) 35%,transparent)}
+.figs div{padding:20px}
+.figs div+div{border-left:1px solid color-mix(in srgb,var(--bg) 35%,transparent)}
+.figs b{display:block;font-size:clamp(32px,4.4vw,52px);font-weight:800;line-height:1;white-space:nowrap}
+.figs span{font-size:15px;opacity:.8}
+@media(max-width:760px){.pgrid{grid-template-columns:1fr}}
+</style>
+<section class="band pon" id="ponente">
+ <div class="wrap pgrid">
+  <div>
+   <h2>Juan David Barona</h2>
+   <p>BIM Manager y fundador de Life City BIM Management Hub, en Cali. Trabaja en coordinación MEP, detección de interferencias y automatización con Revit, Dynamo, plugins propios y Revit conectado a IA. Máster en BIM Aplicado a la Edificación.</p>
+  </div>
+  <div class="figs"><div><b>70.000+ m²</b><span>modelados</span></div><div><b>40.000+ m²</b><span>coordinados</span></div></div>
+ </div>
+</section>
+
+<style>
+.ins{background:var(--g);color:#fff}
+.igrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:28px;align-items:center}
+.ins p{margin:12px 0 0;max-width:38em}
+.ins .btn{background:#fff;color:var(--g);border-color:#fff}
+.ins ol{margin:14px 0 0;padding-left:20px}
+@media(max-width:760px){.igrid{grid-template-columns:1fr}}
+</style>
+<section class="band ins" id="inscripcion">
+ <div class="wrap igrid">
+  <div>
+   <h2>Reserva tu cupo para mañana a las 12:00 m.</h2>
+   <ol><li>Abre el botón y guarda el evento en tu Google Calendar.</li><li>El enlace de conexión queda dentro del evento.</li><li>Conéctate 5 minutos antes, viernes 4 de diciembre, hora Colombia.</li></ol>
+  </div>
+  <div><a class="btn" href="https://calendar.google.com/calendar/event?action=TEMPLATE&amp;tmeid=MWNkZHJuN3RiMzBpczZ2NnA3NDZjdm11amogcHJveWVjdG9zQGxpZmVjaXR5LmNvbS5jbw&amp;tmsrc=proyectos%40lifecity.com.co">Agregar a mi calendario</a><p style="font-size:15px">Virtual y sin costo. Preguntas: proyectos@lifecity.com.co</p></div>
+ </div>
+</section>
+
+<footer class="band" style="padding-block:24px;border-top:1px solid var(--line)">
+ <div class="wrap" style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:15px;color:var(--mute)"><span>Life City BIM Management Hub · Cali, Colombia</span><span>proyectos@lifecity.com.co</span></div>
+</footer>
+
+<script>
+{
+const NS='http://www.w3.org/2000/svg';
+const s=document.getElementById('pic');
+const start=new Date('2026-12-04T12:00:00-05:00');
+const cd=document.getElementById('cd');
+const tick=()=>{const d=start-new Date();if(d<=0){cd.textContent=d>-3600000*2?'En vivo ahora':'Finalizada';return}const h=Math.floor(d/3600000),m=Math.floor(d%3600000/60000);cd.textContent=h>=24?Math.floor(h/24)+' d '+(h%24)+' h '+m+' min':h+' h '+m+' min'};
+tick();setInterval(tick,30000);
+const iso=(x,y,z,o)=>[o.x+(x-y)*o.k*0.866,o.y+(x+y)*o.k*0.5-z*o.k];
+const pt=(p)=>p[0].toFixed(1)+','+p[1].toFixed(1);
+const box=(o,x,y,z,w,d,h,c)=>{const top=[[x,y,z+h],[x+w,y,z+h],[x+w,y+d,z+h],[x,y+d,z+h]].map(q=>pt(iso(...q,o))).join(' ');const fr=[[x,y+d,z],[x+w,y+d,z],[x+w,y+d,z+h],[x,y+d,z+h]].map(q=>pt(iso(...q,o))).join(' ');const sd=[[x+w,y,z],[x+w,y+d,z],[x+w,y+d,z+h],[x+w,y,z+h]].map(q=>pt(iso(...q,o))).join(' ');return `<polygon points="${sd}" fill="${c}" opacity=".72"/><polygon points="${fr}" fill="${c}" opacity=".9"/><polygon points="${top}" fill="${c}"/><polygon points="${top}" fill="#fff" opacity=".18"/>`};
+const draw=()=>{
+ const W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
+ const css=getComputedStyle(document.body);
+ const ink=css.getPropertyValue('--ink').trim()||'#0e1714',g=css.getPropertyValue('--g').trim()||'#0b6b45',mute=css.getPropertyValue('--mute').trim()||'#4d5a55';
+ const narrow=W<620;
+ const k=Math.min(W/(narrow?300:520),H/210);
+ const o={x:W*(narrow?.42:.40),y:H*.30,k};
+ let out='';
+ // floor slab outline
+ const slab=[[-120,-60,0],[200,-60,0],[200,160,0],[-120,160,0]].map(q=>pt(iso(...q,o))).join(' ');
+ out+=`<polygon points="${slab}" fill="none" stroke="${mute}" stroke-width="1" stroke-dasharray="4 5"/>`;
+ // beam (structure)
+ out+=box(o,-110,40,92,300,22,30,'#8a948f');
+ // duct (HVAC)
+ out+=box(o,30,-50,60,34,200,26,'#2f7fb8');
+ // pipe (hidro) along x, passes through beam => clash
+ out+=box(o,-100,10,100,280,10,10,g);
+ // conduits
+ for(let i=0;i<3;i++)out+=box(o,-90,110+i*12,40,250,5,5,'#c9862b');
+ // clash ring at pipe x beam
+ const c=iso(60,48,105,o);
+ out+=`<circle cx="${c[0]}" cy="${c[1]}" r="${22*k/1.6}" fill="none" stroke="#d62f1f" stroke-width="3"/>`;
+ out+=`<circle cx="${c[0]}" cy="${c[1]}" r="${34*k/1.6}" fill="none" stroke="#d62f1f" stroke-width="1.2" stroke-dasharray="3 4"/>`;
+ // AI node
+ const ai=[W*(narrow?.84:.86),H*(narrow?.2:.24)];
+ const midx=(c[0]+ai[0])/2;
+ out+=`<path d="M${c[0]+30*k/1.6},${c[1]} C${midx},${c[1]} ${midx},${ai[1]} ${ai[0]-26},${ai[1]}" fill="none" stroke="#d62f1f" stroke-width="2" stroke-dasharray="6 5"><animate attributeName="stroke-dashoffset" from="22" to="0" dur="1.4s" repeatCount="indefinite"/></path>`;
+ out+=`<circle cx="${ai[0]}" cy="${ai[1]}" r="24" fill="${g}"/><path d="M${ai[0]-9},${ai[1]} l6,6 l12,-13" stroke="#fff" stroke-width="3.5" fill="none"/>`;
+ const lbl=(x,y,t,anchor='start')=>`<text x="${x}" y="${y}" font-size="14" font-family="Archivo,sans-serif" fill="${ink}" text-anchor="${anchor}" style="paint-order:stroke;stroke:var(--bg);stroke-width:4px">${t}</text>`;
+ out+=lbl(ai[0],ai[1]+44,narrow?'IA vía MCP':'Revit + IA vía MCP','middle');
+ if(!narrow){
+  const pb=iso(190,48,138,o);out+=lbl(pb[0]+8,pb[1]-6,'Viga');
+  const pd=iso(47,150,96,o);out+=lbl(pd[0]+20,pd[1]+4,'Ducto HVAC');
+  const pp=iso(-100,15,112,o);out+=lbl(pp[0]-8,pp[1]-8,'Tubería hidráulica','end');
+  const pc=iso(160,146,40,o);out+=lbl(pc[0]+10,pc[1]+18,'Conduit eléctrico');
+ }
+ out+=lbl(c[0],c[1]-34*k/1.6-10,'Interferencia detectada','middle');
+ s.innerHTML=out;
+};
+const ro=new ResizeObserver(draw);ro.observe(s);
+const mo=new MutationObserver(draw);mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+}
+</script>
+</body>
+</html>
