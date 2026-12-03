@@ -80,6 +80,8 @@
   .dlc b{color:var(--navy);font-size:14px}
   .dlc p{margin:0;font-size:13px;color:#3a475f;line-height:1.45;flex:1}
   .dlc .btn{align-self:flex-start}
+  .dl-hero{margin-top:10px;border-color:var(--gold);background:#fbf8ef}
+  .dl-hero .actions{display:flex;gap:8px;flex-wrap:wrap}
   @media (max-width:640px){.dl{grid-template-columns:1fr}}
   footer{background:var(--navy);color:#9fb0d6;text-align:center;font-size:11px;letter-spacing:.06em;padding:8px}
   .menu-btn{display:none}
@@ -142,8 +144,17 @@
         <div class="muted">Se guardan automáticamente en este dispositivo. <a href="#" id="reset">Reiniciar mi progreso</a></div>
       </section>
       <section class="box" id="descargas">
-        <h3>⬇ Descargas · Skills de Claude del Clash Resolver</h3>
-        <p class="muted" style="margin:0">Skills de Life City para resolver interferencias en Revit con Claude. Requieren el conector MCP <b>revit-claude</b> instalado en Revit. Descarga el archivo .skill y agrégalo como skill en Claude.</p>
+        <h3>⬇ Descargas · Clash Resolver</h3>
+        <div class="dlc dl-hero">
+          <b>Cruces críticos · Calma Haven (dashboard 3D del Clash Resolver, 3 dic. 2026)</b>
+          <p>21 cruces de conduit eléctrico contra tubería hidrosanitaria con la geometría real de Revit: gira el modelo, revisa cada par en conflicto y elige la solución de cada incidencia (offset por debajo o por encima, cambio de recorrido…). Es lo que genera la skill «Resolver interferencias».</p>
+          <div class="actions">
+            <a class="btn primary" href="descargas/cruces-criticos-calma-haven.html" download>Descargar (HTML · 4,7 MB)</a>
+            <a class="btn" href="descargas/cruces-calma-haven/" target="_blank" rel="noopener">Abrir en línea ↗</a>
+          </div>
+          <p class="muted" style="flex:none">Ábrelo con doble clic en Chrome o Edge. Necesita internet solo para cargar el motor 3D.</p>
+        </div>
+        <p class="muted" style="margin:12px 0 0">Skills de Claude para hacerlo en tus propios modelos. Requieren el conector MCP <b>revit-claude</b> instalado en Revit. Descarga el archivo .skill y agrégalo como skill en Claude.</p>
         <div class="dl">
           <div class="dlc"><b>LC · Resolver interferencias</b><p>Detecta choques entre un modelo anfitrión y un vínculo con la geometría de Revit, genera reporte PDF/Excel y un dashboard 3D para decidir cada incidencia, y aplica la solución (puentes de conduit, desplazamientos) con verificación por nivel.</p><a class="btn primary" href="descargas/lc-resolver-interferencias.skill" download>Descargar .skill · 32 KB</a></div>
           <div class="dlc"><b>LC · Gamificación de interferencias</b><p>Núcleo de misiones, puntos y aprobación para resolver incidencias MEP paso a paso: pendientes, conectores, jacuzzis o clashes, con revisión en 3D antes de seguir.</p><a class="btn primary" href="descargas/lc-gamificacion-interferencias.skill" download>Descargar .skill · 5 KB</a></div>

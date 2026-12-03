@@ -197,7 +197,7 @@ h2{font-size:clamp(28px,3.4vw,40px);font-weight:800}
   <div>
    <h2>Inscríbete para mañana a las 12:00 m.</h2>
    <p>Déjanos tu nombre y correo. Te llega de inmediato la confirmación con:</p>
-   <ol><li>El enlace para guardar el evento en tu calendario, con la conexión a la sesión.</li><li>El acceso al dashboard del curso BIM: videos de Revit, MEP, coordinación y Navisworks.</li><li>Las skills de Claude del Clash Resolver para descargar.</li></ol>
+   <ol><li>El enlace para guardar el evento en tu calendario, con la conexión a la sesión.</li><li>El acceso al dashboard del curso BIM: videos de Revit, MEP, coordinación y Navisworks.</li><li>Las descargas del Clash Resolver: el dashboard 3D de cruces críticos de Calma Haven y las skills de Claude.</li></ol>
    <p style="font-size:15px">Virtual y sin costo. Preguntas: proyectos@lifecity.com.co</p>
   </div>
   <div class="form" id="formBox">
@@ -216,7 +216,7 @@ h2{font-size:clamp(28px,3.4vw,40px);font-weight:800}
     <div class="ok"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="var(--g)"/><path d="M12 20l6 6 11-12" stroke="#fff" stroke-width="3.5" fill="none"/></svg><h3 id="doneTitle">Inscripción confirmada</h3></div>
     <p style="margin:0;color:var(--ink)" id="doneMsg"></p>
     <a class="btn" href="https://calendar.google.com/calendar/event?action=TEMPLATE&amp;tmeid=MWNkZHJuN3RiMzBpczZ2NnA3NDZjdm11amogcHJveWVjdG9zQGxpZmVjaXR5LmNvbS5jbw&amp;tmsrc=proyectos%40lifecity.com.co">Agregar a mi calendario</a>
-    <a class="btn alt" href="https://proyectos-lifecity.github.io/cursos-bim/">Abrir el dashboard del curso</a>
+    <a class="btn alt" href="https://proyectos-lifecity.github.io/cursos-bim/#descargas">Abrir el dashboard y las descargas</a>
    </div>
   </div>
  </div>
@@ -283,6 +283,16 @@ const mo=new MutationObserver(draw);mo.observe(document.documentElement,{attribu
 {
 /* URL de la aplicación web de Google Apps Script (registro/Code.gs). Ver registro/README.md */
 const REGISTRO_URL = '';
+/* CRM de Life City: cada inscrito queda también como lead BIM (si falla, no bloquea la inscripción). */
+const CRM_URL = 'https://proyectos-lifecity.github.io/crm/lead.js';
+const PEND='bimright-crm-pendiente';
+const alCrm = async (nombre, correo) => {
+ try { const { guardarLeadBim } = await import(CRM_URL);
+  await guardarLeadBim({ contacto: nombre, correo, tipo: 'Masterclass BIM RIGHT', origen: 'Masterclass BIM RIGHT – BIM NOW' });
+  try { localStorage.removeItem(PEND) } catch (_) {}
+ } catch (e) { try { localStorage.setItem(PEND, JSON.stringify({ nombre, correo })) } catch (_) {} }
+};
+try { const pend = JSON.parse(localStorage.getItem(PEND) || 'null'); if (pend) alCrm(pend.nombre, pend.correo) } catch (e) {}
 const f=document.getElementById('reg'),err=document.getElementById('err'),send=document.getElementById('send');
 const ok=(v)=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
 f.addEventListener('submit',async(ev)=>{
@@ -295,6 +305,7 @@ f.addEventListener('submit',async(ev)=>{
  const first=nombre.split(' ')[0];
  const msg=document.getElementById('doneMsg');
  try{
+  if(!f.empresa.value)alCrm(nombre,correo);
   if(REGISTRO_URL){
    const body=new URLSearchParams({nombre,correo,empresa:f.empresa.value,origen:'landing'});
    await fetch(REGISTRO_URL,{method:'POST',mode:'no-cors',body});

@@ -12,7 +12,7 @@ const CONFIG = {
   evento: 'BIM RIGHT – BIM NOW',
   fechaTexto: 'viernes 4 de diciembre de 2026, 12:00 m. (hora Colombia)',
   calendario: 'https://calendar.google.com/calendar/event?action=TEMPLATE&tmeid=MWNkZHJuN3RiMzBpczZ2NnA3NDZjdm11amogcHJveWVjdG9zQGxpZmVjaXR5LmNvbS5jbw&tmsrc=proyectos%40lifecity.com.co',
-  dashboard: 'https://proyectos-lifecity.github.io/cursos-bim/',
+  dashboard: 'https://proyectos-lifecity.github.io/cursos-bim/#descargas',
   landing: 'https://proyectos-lifecity.github.io/cursos-bim/bim-right-bim-now/',
   remitente: 'Life City BIM Management Hub',
   responderA: 'proyectos@lifecity.com.co',
@@ -92,8 +92,8 @@ function enviarCorreo_(nombre, correo) {
         </table>
         <p style="margin:0 0 10px"><b>1.</b> Guarda el evento en tu calendario. El enlace de conexión está dentro del evento.</p>
         <p style="margin:0 0 18px"><a href="${CONFIG.calendario}" style="display:inline-block;background:#0b6b45;color:#ffffff;text-decoration:none;font-weight:bold;padding:12px 20px">Agregar a mi calendario</a></p>
-        <p style="margin:0 0 10px"><b>2.</b> Entra al dashboard del curso BIM: videos de Revit, MEP, coordinación y Navisworks, y las skills de Claude del Clash Resolver para descargar.</p>
-        <p style="margin:0 0 18px"><a href="${CONFIG.dashboard}" style="display:inline-block;border:2px solid #0b6b45;color:#0b6b45;text-decoration:none;font-weight:bold;padding:10px 18px">Abrir el dashboard del curso</a></p>
+        <p style="margin:0 0 10px"><b>2.</b> Entra al dashboard del curso BIM: videos de Revit, MEP, coordinación y Navisworks, y las descargas del Clash Resolver: el dashboard 3D de cruces críticos de Calma Haven y las skills de Claude.</p>
+        <p style="margin:0 0 18px"><a href="${CONFIG.dashboard}" style="display:inline-block;border:2px solid #0b6b45;color:#0b6b45;text-decoration:none;font-weight:bold;padding:10px 18px">Abrir el dashboard y las descargas</a></p>
         <p style="margin:0;color:#4d5a55;font-size:13px">Conéctate 5 minutos antes. Si tienes preguntas, responde a este correo.<br>Juan David Barona · Life City BIM Management Hub · Cali, Colombia</p>
       </div>
     </div>
@@ -101,7 +101,7 @@ function enviarCorreo_(nombre, correo) {
   const texto = `Hola ${nombre.split(' ')[0]}, tu inscripción a la masterclass ${CONFIG.evento} quedó confirmada.\n\n` +
     `Fecha: ${CONFIG.fechaTexto}\nModalidad: virtual y gratuita\n\n` +
     `Agrega el evento a tu calendario (el enlace de conexión está dentro): ${CONFIG.calendario}\n\n` +
-    `Dashboard del curso BIM y descargas de skills: ${CONFIG.dashboard}\n\n` +
+    `Dashboard del curso BIM y descargas del Clash Resolver (cruces críticos de Calma Haven y skills de Claude): ${CONFIG.dashboard}\n\n` +
     `Juan David Barona · Life City BIM Management Hub`;
   MailApp.sendEmail({
     to: correo,
