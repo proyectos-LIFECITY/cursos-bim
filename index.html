@@ -62,6 +62,16 @@
   textarea{width:100%;min-height:110px;border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;resize:vertical}
   .muted{color:var(--muted);font-size:13px}
   .note{background:#fff8e6;border:1px solid #f1dca0;color:#6b5314;border-radius:10px;padding:8px 12px;font-size:13px}
+  .vids{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:8px}
+  .vids h3{margin:8px 10px;font-size:14px;color:var(--navy)}
+  .vid{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;border-radius:10px;padding:9px 10px;color:var(--ink)}
+  .vid:hover{background:var(--bg)}
+  .vid.active{background:#eaf0fb}
+  .vid .n{flex:none;width:28px;height:28px;border-radius:50%;background:var(--bg);color:var(--navy);display:grid;place-items:center;font-weight:800;font-size:13px}
+  .vid.active .n{background:var(--navy);color:var(--gold-2)}
+  .vid.seen .n{background:var(--ok);color:#fff}
+  .vid .tt{flex:1;font-size:14px}
+  .vid small{color:var(--muted);font-size:12px}
   footer{background:var(--navy);color:#9fb0d6;text-align:center;font-size:11px;letter-spacing:.06em;padding:8px}
   .menu-btn{display:none}
   @media (max-width:900px){
@@ -111,6 +121,7 @@
         <a class="btn" id="yt" target="_blank" rel="noopener">Abrir lista en YouTube ↗</a>
       </div>
     </section>
+    <section class="vids"><h3 id="vidsTitle">Videos del módulo</h3><div id="vids"></div></section>
     <div class="two">
       <section class="box">
         <h3>📝 Mis notas de este módulo</h3>
@@ -120,7 +131,7 @@
       <section class="box">
         <h3>🎯 Ruta recomendada</h3>
         <div class="muted">Tecnología (A→D) para dominar las herramientas y luego Proceso (1→6) para aplicarlas en un proyecto real, desde el levantamiento hasta el presupuesto.</div>
-        <p class="muted" style="margin-top:10px">Un video se cuenta como visto cuando lo reproduces hasta el final.</p>
+        <p class="muted" style="margin-top:10px">Un video se cuenta como visto cuando lo reproduces hasta el final; al terminar, pasa solo al siguiente.</p>
         <button class="btn" id="reset" style="margin-top:6px">Reiniciar mi progreso</button>
       </section>
     </div>
@@ -131,62 +142,101 @@
 
 <script>
 /* ============================================================
-   CONTENIDO — edita aquí. Cada módulo apunta a una lista de
-   reproducción de YouTube (el valor de "list=" en el link).
+   CONTENIDO — edita aquí.
+   VIDEOS: [ID de YouTube, título] en el orden de cada lista.
+   MODULES: cada módulo usa una de esas listas (campo "pl").
    ============================================================ */
 const PL = {
-  revit:  'PLiMOLHfp2jQ87j9Bdzh9LXF0JYTBPdZpf',
-  navis:  'PLiMOLHfp2jQ8Z8H1xTrc1q_wcu2nr4XD4',
-  arq:    'PLiMOLHfp2jQ_sihQgfW-u0sEJXoxVNp7B'
+  p1: 'PLiMOLHfp2jQ87j9Bdzh9LXF0JYTBPdZpf',   // Módulo 2: Interfaz y conceptos básicos
+  p2: 'PLiMOLHfp2jQ8Z8H1xTrc1q_wcu2nr4XD4',   // Módulo 1: Minicurso BIM
+  p3: 'PLiMOLHfp2jQ_sihQgfW-u0sEJXoxVNp7B'    // Revit: Herramienta predilecta BIM Management · Modelado
+};
+const VIDEOS = {
+  p1: [
+    ['LbiYk4y-ADM','3 tecnologías para instalar'],
+    ['aZsnedt5VZk','BIM para locales comerciales 1/3'],
+    ['EboHhVzuacg','Instalar plantilla'],
+    ['_At4GEOH_DY','BIM para locales comerciales 2/3'],
+    ['Nmi9zaILDy0','BIM para locales comerciales 3/3'],
+    ['ok17hPeGqvI','Insertar tubería PAVCO'],
+    ['fsfWcwBbYb8','Levantamiento arquitectónico con BIM 1/2'],
+    ['mxfHHnWl0Fk','Levantamiento arquitectónico con BIM 2/2']
+  ],
+  p2: [
+    ['46jnRYsR0U0','Modelado arquitectónico'],
+    ['x3bsqYTvFJM','Modelado de familias'],
+    ['Le39AaFzBQY','Modelado red sanitaria'],
+    ['0P73JWtUB8w','Modelado red suministro de agua'],
+    ['QNTTHn3nKMk','Modelado sistema eléctrico 1/2'],
+    ['myeMOB34DjI','Configuración para la coordinación de disciplinas'],
+    ['on6DzijaheU','Exportar a NWC'],
+    ['pRLrs3C6MbY','Coordinación de disciplinas 2/2'],
+    ['SnSRtk4QZCg','Corrección de interferencias con Navisworks'],
+    ['7l3hVKyz_a0','Corrección de interferencias 2']
+  ],
+  p3: [
+    ['k0Dr3pqD2FQ','Interfaz de Revit y creación de muros'],
+    ['0mLYf3eQ_Yk','Rejillas y niveles'],
+    ['SVAFlsD5SHk','Creación de columnas estructurales'],
+    ['dFIYxVP9LVs','Edición de muros'],
+    ['6OyH-JiZaz8','Puertas'],
+    ['ayV5a15GoPM','Ventanas'],
+    ['Bu78oB3GZMw','Creación de componentes y cubiertas'],
+    ['L9jTjtwj9x8','Cielos y suelos'],
+    ['4C4OCVKQVFw','Creación de muros cortina'],
+    ['Uaxubd2j-co','Elementos de circulación: barandillas, rampas, escaleras'],
+    ['MsixN5f4VwY','Modelo de texto y líneas de modelo']
+  ]
 };
 const GROUPS = [
   { id:'tec', n:'1', name:'Tecnología' },
   { id:'pro', n:'2', name:'Proceso' }
 ];
 const MODULES = [
-  { id:'A', group:'tec', title:'Revit (3D)', list:PL.revit,
+  { id:'A', group:'tec', title:'Revit (3D)', pl:'p1',
     desc:'Revit, el software de modelado 3D más reconocido del mercado, para crear representaciones tridimensionales precisas y detalladas. Permite una visualización completa y facilita la coordinación entre los equipos.' },
-  { id:'B', group:'tec', title:'Google Workspace', list:PL.revit,
+  { id:'B', group:'tec', title:'Google Workspace', pl:'p1',
     desc:'Herramienta complementaria para el desarrollo BIM: facilita la colaboración, comunicación y organización de los equipos de arquitectura, ingeniería y construcción.' },
-  { id:'C', group:'tec', title:'Autodesk Navisworks', list:PL.navis,
+  { id:'C', group:'tec', title:'Autodesk Navisworks', pl:'p2',
     desc:'Integra modelos de distintas disciplinas (arquitectura, estructura y MEP) para detectar interferencias (clash detection), revisar constructibilidad y simular la secuencia constructiva (4D). Clave para anticipar errores antes de llegar a obra.' },
-  { id:'D', group:'tec', title:'Microsoft Project', list:PL.navis,
+  { id:'D', group:'tec', title:'Microsoft Project', pl:'p2',
     desc:'Planifica, programa y controla cronogramas de obra. En BIM vincula el modelo 3D con el tiempo (4D) para simular fases constructivas, optimizar recursos y prever impactos ante cambios de diseño.' },
 
-  { id:'1', group:'pro', title:'Levantamiento arquitectónico de lo existente', list:PL.revit,
+  { id:'1', group:'pro', title:'Levantamiento arquitectónico de lo existente', pl:'p1',
     desc:'Documenta y modela las condiciones actuales del espacio antes de iniciar el diseño.' },
-  { id:'2', group:'pro', title:'Modelado Arquitectónico', list:PL.arq,
+  { id:'2', group:'pro', title:'Modelado Arquitectónico', pl:'p3',
     desc:'Crea modelos arquitectónicos en 3D con detalles precisos, incluyendo todos los elementos estructurales y de diseño necesarios.' },
-  { id:'3', group:'pro', title:'Modelado MEP', list:PL.navis,
+  { id:'3', group:'pro', title:'Modelado MEP', pl:'p2',
     desc:'Modela los sistemas de mecánica, electricidad y plomería para una integración completa en el modelo BIM, asegurando que todos los sistemas técnicos encajen en el diseño.' },
-  { id:'4', group:'pro', title:'Coordinación y Detallado', list:PL.navis,
+  { id:'4', group:'pro', title:'Coordinación y Detallado', pl:'p2',
     desc:'Integra y coordina el modelo arquitectónico y MEP para identificar conflictos y resolverlos antes de la construcción.' },
-  { id:'5', group:'pro', title:'Planos Constructivos', list:PL.navis,
+  { id:'5', group:'pro', title:'Planos Constructivos', pl:'p2',
     desc:'Genera un manual detallado que sirva de guía durante la construcción, asegurando una ejecución alineada con el cronograma.' },
-  { id:'6', group:'pro', title:'Presupuesto', list:PL.navis,
+  { id:'6', group:'pro', title:'Presupuesto', pl:'p2',
     desc:'Extrae cantidades exactas de materiales desde el modelo, lo que permite una planificación más precisa de los recursos.' }
 ];
+const UNIQUE = new Set(Object.values(VIDEOS).flat().map(v => v[0]));
 
 /* ============================================================
    Estado (localStorage)
    ============================================================ */
-const KEY = 'lc-curso-bim-v1';
+const KEY = 'lc-curso-bim-v2';
+const fresh = () => ({done:{}, seen:{}, last:{}, notes:{}, current:'A'});
 let S = load();
 function load(){
-  try { return Object.assign({done:{}, watched:{}, total:{}, last:{}, notes:{}, current:'A'}, JSON.parse(localStorage.getItem(KEY)||'{}')); }
-  catch { return {done:{}, watched:{}, total:{}, last:{}, notes:{}, current:'A'}; }
+  try { return Object.assign(fresh(), JSON.parse(localStorage.getItem(KEY)||'{}')); }
+  catch { return fresh(); }
 }
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch{} }
 
 const $ = id => document.getElementById(id);
 const mod = id => MODULES.find(m => m.id === id);
-const watchedCount = id => (S.watched[id]||[]).length;
-function modPct(id){
-  if (S.done[id]) return 100;
-  const t = S.total[id];
-  return t ? Math.min(100, Math.round(watchedCount(id)/t*100)) : 0;
-}
+const vids = m => VIDEOS[m.pl];
+const seenIn = m => vids(m).filter(v => S.seen[v[0]]).length;
+const modPct = id => { const m = mod(id); return S.done[id] ? 100 : Math.round(seenIn(m)/vids(m).length*100); };
+const isDone = id => S.done[id] || seenIn(mod(id)) === vids(mod(id)).length;
 const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const curIdx = () => Math.min(S.last[S.current]||0, vids(mod(S.current)).length-1);
 
 /* ============================================================
    Render
@@ -196,104 +246,90 @@ function renderList(){
   let html = '';
   for (const g of GROUPS){
     const items = MODULES.filter(m => m.group===g.id &&
-      (!term || (m.title+' '+m.desc).toLowerCase().includes(term)));
+      (!term || (m.title+' '+m.desc+' '+vids(m).map(v=>v[1]).join(' ')).toLowerCase().includes(term)));
     if (!items.length) continue;
     html += `<div class="group"><span>${g.n}</span>${g.name}</div>`;
     for (const m of items){
-      const p = modPct(m.id);
-      html += `<button class="mod ${m.id===S.current?'active':''} ${S.done[m.id]?'done':''}" data-id="${m.id}">
-        <div class="badge">${S.done[m.id]?'✓':m.id}</div>
-        <div class="t"><b>${esc(m.title)}</b><small>${p}% completado</small>
+      const p = modPct(m.id), d = isDone(m.id);
+      html += `<button class="mod ${m.id===S.current?'active':''} ${d?'done':''}" data-id="${m.id}">
+        <div class="badge">${d?'✓':m.id}</div>
+        <div class="t"><b>${esc(m.title)}</b><small>${vids(m).length} videos · ${p}%</small>
         <div class="mini"><span style="width:${p}%"></span></div></div></button>`;
     }
   }
   $('list').innerHTML = html || '<p class="muted">Sin resultados.</p>';
 }
 function renderStats(){
-  const done = MODULES.filter(m => S.done[m.id]).length;
-  const avg = Math.round(MODULES.reduce((a,m)=>a+modPct(m.id),0)/MODULES.length);
-  $('overallBar').style.width = avg+'%';
-  $('overallTxt').textContent = avg+'%';
-  $('sDone').textContent = done;
-  $('sVideos').textContent = MODULES.reduce((a,m)=>a+watchedCount(m.id),0);
-  $('sLeft').textContent = MODULES.length - done;
+  const doneN = MODULES.filter(m => isDone(m.id)).length;
+  const seenN = [...UNIQUE].filter(id => S.seen[id]).length;
+  $('overallBar').style.width = Math.round(seenN/UNIQUE.size*100)+'%';
+  $('overallTxt').textContent = Math.round(seenN/UNIQUE.size*100)+'%';
+  $('sDone').textContent = doneN;
+  $('sVideos').textContent = seenN;
+  $('sLeft').textContent = UNIQUE.size - seenN;
+}
+function renderVids(){
+  const m = mod(S.current), i = curIdx();
+  $('vidsTitle').textContent = `Videos del módulo (${vids(m).length})`;
+  $('vids').innerHTML = vids(m).map((v,k) =>
+    `<button class="vid ${k===i?'active':''} ${S.seen[v[0]]?'seen':''}" data-k="${k}">
+      <span class="n">${S.seen[v[0]]?'✓':k+1}</span><span class="tt">${esc(v[1])}</span></button>`).join('');
 }
 function renderCurrent(){
   const m = mod(S.current), g = GROUPS.find(x=>x.id===m.group);
   $('kicker').textContent = `${g.n} · ${g.name} · Módulo ${m.id}`;
   $('title').textContent = m.title;
   $('desc').textContent = m.desc;
-  $('yt').href = 'https://www.youtube.com/playlist?list='+m.list;
-  const t = S.total[m.id];
-  $('progressTxt').textContent = t ? `Videos vistos: ${watchedCount(m.id)} de ${t}` : 'Reproduce la lista para ver tu avance por video.';
+  $('yt').href = 'https://www.youtube.com/playlist?list='+PL[m.pl];
+  $('progressTxt').textContent = `Videos vistos: ${seenIn(m)} de ${vids(m).length}`;
   const d = !!S.done[m.id];
   $('toggleDone').textContent = d ? '✓ Completado (clic para desmarcar)' : 'Marcar módulo como completado';
   $('toggleDone').classList.toggle('ok', d);
   $('notes').value = S.notes[m.id] || '';
   const i = MODULES.indexOf(m);
-  $('prev').disabled = i===0; $('next').disabled = i===MODULES.length-1;
   $('prev').style.opacity = i===0 ? .4 : 1; $('next').style.opacity = i===MODULES.length-1 ? .4 : 1;
   document.title = `${m.title} · Curso BIM Life City`;
-  renderList(); renderStats();
+  renderList(); renderVids(); renderStats();
 }
 
 /* ============================================================
-   Reproductor YouTube (IFrame API)
+   Reproductor YouTube (IFrame API) — un video a la vez
    ============================================================ */
 let yt = null, ytReady = false;
+const curVideoId = () => vids(mod(S.current))[curIdx()][0];
 function onYouTubeIframeAPIReady(){
-  const m = mod(S.current);
   yt = new YT.Player('player', {
-    width:'100%', height:'100%',
-    playerVars:{ listType:'playlist', list:m.list, index:S.last[m.id]||0, rel:0, modestbranding:1, playsinline:1 },
+    width:'100%', height:'100%', videoId: curVideoId(),
+    playerVars:{ rel:0, modestbranding:1, playsinline:1 },
     events:{
-      onReady:()=>{ ytReady = true; syncTotal(); },
+      onReady:()=>{ ytReady = true; },
       onStateChange:onState,
       onError:()=>{ $('offlineNote').hidden = false; }
     }
   });
 }
-function syncTotal(){
-  try{
-    const pl = yt.getPlaylist();
-    if (pl && pl.length){ S.total[S.current] = pl.length; save(); renderCurrent(); }
-  }catch{}
-}
 function onState(e){
-  const id = S.current;
-  try{
-    if (e.data === YT.PlayerState.PLAYING || e.data === YT.PlayerState.CUED){
-      const idx = yt.getPlaylistIndex(); if (idx>=0){ S.last[id] = idx; save(); }
-      syncTotal();
-    }
-    if (e.data === YT.PlayerState.ENDED){
-      const vid = (yt.getVideoData()||{}).video_id;
-      if (vid){
-        const w = S.watched[id] = S.watched[id] || [];
-        if (!w.includes(vid)) w.push(vid);
-        if (S.total[id] && w.length >= S.total[id]) S.done[id] = true;
-        save(); renderCurrent();
-      }
-    }
-  }catch{}
+  if (e.data !== YT.PlayerState.ENDED) return;
+  const m = mod(S.current), i = curIdx();
+  S.seen[vids(m)[i][0]] = true;
+  if (i < vids(m).length-1){ S.last[S.current] = i+1; save(); renderCurrent(); yt.loadVideoById(curVideoId()); }
+  else { save(); renderCurrent(); }
+}
+function playVideo(k, autoplay){
+  S.last[S.current] = k; save(); renderCurrent();
+  if (ytReady) autoplay ? yt.loadVideoById(curVideoId()) : yt.cueVideoById(curVideoId());
 }
 function loadModule(id){
   S.current = id; save();
-  const m = mod(id);
-  renderCurrent();
   $('side').classList.remove('open');
-  if (ytReady) {
-    yt.loadPlaylist({ listType:'playlist', list:m.list, index:S.last[id]||0 });
-    setTimeout(syncTotal, 1500);
-  }
+  playVideo(curIdx(), false);
 }
 
 /* ============================================================
    Eventos
    ============================================================ */
-$('list').addEventListener('click', e => {
-  const b = e.target.closest('.mod'); if (b) loadModule(b.dataset.id);
-});
+$('list').addEventListener('click', e => { const b = e.target.closest('.mod'); if (b) loadModule(b.dataset.id); });
+$('vids').addEventListener('click', e => { const b = e.target.closest('.vid'); if (b) playVideo(+b.dataset.k, true); });
 $('q').addEventListener('input', renderList);
 $('menuBtn').addEventListener('click', () => $('side').classList.toggle('open'));
 $('prev').addEventListener('click', () => { const i=MODULES.indexOf(mod(S.current)); if(i>0) loadModule(MODULES[i-1].id); });
@@ -303,6 +339,7 @@ $('notes').addEventListener('input', e => { S.notes[S.current] = e.target.value;
 $('reset').addEventListener('click', () => {
   if (confirm('¿Borrar todo tu progreso y tus notas en este dispositivo?')){
     localStorage.removeItem(KEY); S = load(); renderCurrent();
+    if (ytReady) yt.cueVideoById(curVideoId());
   }
 });
 
