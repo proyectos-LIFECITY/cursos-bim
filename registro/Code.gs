@@ -21,6 +21,17 @@ const CONFIG = {
   hoja: 'Inscritos'
 };
 
+/* CRM de Life City (Firestore del proyecto lifecity-crm-inv, colección leadsBim).
+   Mismo id que usa la landing (bimright_ + SHA-256 del correo), así nunca se duplica un inscrito. */
+const CRM = {
+  proyecto: 'lifecity-crm-inv',
+  apiKey: 'AIzaSyCJrvlMujfkXNXzFACUd9RVbJOYpA-gHqI', // clave pública web (la seguridad está en firestore.rules)
+  coleccion: 'leadsBim',
+  // La landing empezó a escribir al CRM por su cuenta el 3 dic 2026 ~19:00 (con ids aleatorios).
+  // sincronizarCRM() solo sube los inscritos anteriores a esa hora, para no duplicarlos.
+  landingDesde: new Date('2026-12-03T19:00:00-05:00')
+};
+
 function doPost(e) {
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
@@ -40,6 +51,12 @@ function doPost(e) {
     const yaInscrito = correos.indexOf(correo) !== -1;
     if (!yaInscrito) {
       sh.appendRow([new Date(), nombre, correo, String(p.origen || 'landing')]);
+      try {
+        guardarEnCRM_(nombre, correo, String(p.pagina || CONFIG.landing), String(p.utm || ''));
+        sh.getRange(sh.getLastRow(), 5).setValue('Sí');
+      } catch (errCrm) {
+        sh.getRange(sh.getLastRow(), 5).setValue('Error: ' + String(errCrm).slice(0, 200));
+      }
     }
 
     enviarCorreo_(nombre, correo);
@@ -69,9 +86,10 @@ function hoja_() {
   if (!sh) {
     sh = ss.getSheets()[0];
     sh.setName(CONFIG.hoja);
-    sh.appendRow(['Fecha de inscripción', 'Nombre', 'Correo', 'Origen']);
+    sh.appendRow(['Fecha de inscripción', 'Nombre', 'Correo', 'Origen', 'CRM']);
     sh.setFrozenRows(1);
   }
+  if (sh.getRange(1, 5).getValue() !== 'CRM') sh.getRange(1, 5).setValue('CRM');
   return sh;
 }
 
@@ -116,6 +134,55 @@ function enviarCorreo_(nombre, correo) {
     name: CONFIG.remitente,
     replyTo: CONFIG.responderA
   });
+}
+
+/** Crea el lead en el CRM. Si ese correo ya está (mismo id), no hace nada. */
+function guardarEnCRM_(nombre, correo, pagina, utm) {
+  const hex = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, correo.toLowerCase(), Utilities.Charset.UTF_8)
+    .map(b => ('0' + (b & 255).toString(16)).slice(-2)).join('');
+  const base = 'projects/' + CRM.proyecto + '/databases/(default)/documents';
+  const t = v => ({ stringValue: String(v || '') });
+  const fields = {
+    empresa: t(''), contacto: t(nombre.slice(0, 120)), cargo: t(''), celular: t(''), correo: t(correo.toLowerCase().slice(0, 160)), ciudad: t(''),
+    servicio: t('Otro'), proyecto: t(''), tipo: t('Masterclass BIM RIGHT'), area: { integerValue: '0' }, disciplinas: t(''), mensaje: t(''),
+    origen: t('Masterclass BIM RIGHT – BIM NOW'), pagina: t(pagina.slice(0, 300)), utm: t(utm.slice(0, 300)), etapa: t('nuevo')
+  };
+  const res = UrlFetchApp.fetch('https://firestore.googleapis.com/v1/' + base + ':commit?key=' + CRM.apiKey, {
+    method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+    payload: JSON.stringify({ writes: [{
+      update: { name: base + '/' + CRM.coleccion + '/bimright_' + hex.slice(0, 24), fields: fields },
+      currentDocument: { exists: false },
+      updateTransforms: [{ fieldPath: 'creado', setToServerValue: 'REQUEST_TIME' }]
+    }] })
+  });
+  const code = res.getResponseCode(), txt = res.getContentText();
+  if (code === 200) return 'creado';
+  // Ya existía (la landing lo creó primero): Firestore responde precondición fallida, o 403
+  // porque las reglas no dejan sobrescribir un lead. Ninguno de los dos es un error del registro.
+  if (/ALREADY_EXISTS|FAILED_PRECONDITION/.test(txt)) return 'existía';
+  if (code === 403) return 'existía o sin permiso';
+  throw new Error('CRM ' + code + ': ' + txt.slice(0, 300));
+}
+
+/**
+ * Ejecútala UNA vez desde el editor (no necesita nueva implementación):
+ * sube al CRM los inscritos de la hoja que aún no están, y marca la columna CRM.
+ */
+function sincronizarCRM() {
+  const sh = hoja_();
+  const n = sh.getLastRow() - 1;
+  if (n < 1) return Logger.log('No hay inscritos.');
+  const filas = sh.getRange(2, 1, n, 5).getValues();
+  let subidos = 0, omitidos = 0;
+  filas.forEach((r, i) => {
+    const [fecha, nombre, correo, , crm] = r;
+    if (crm) return;
+    const celda = sh.getRange(i + 2, 5);
+    if (fecha instanceof Date && fecha >= CRM.landingDesde) { celda.setValue('Sí (landing)'); omitidos++; return; }
+    try { celda.setValue('Sí (' + guardarEnCRM_(String(nombre), String(correo), CONFIG.landing, '') + ')'); subidos++; }
+    catch (e) { celda.setValue('Error: ' + String(e).slice(0, 200)); }
+  });
+  Logger.log('Subidos al CRM: ' + subidos + ' · ya cargados por la landing: ' + omitidos);
 }
 
 function escapar_(s) {

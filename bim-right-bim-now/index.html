@@ -288,14 +288,30 @@ const mo=new MutationObserver(draw);mo.observe(document.documentElement,{attribu
 {
 /* URL de la aplicación web de Google Apps Script (registro/Code.gs). Ver registro/README.md */
 const REGISTRO_URL = 'https://script.google.com/macros/s/AKfycbwV3uB9nQCkie8Zp2MIUdOIjhmRWWg5dnxGC5N8qJTeyUApU1kqEE5rbEPd_XiiYczNoA/exec';
-/* CRM de Life City: cada inscrito queda también como lead BIM (si falla, no bloquea la inscripción). */
-const CRM_URL = 'https://proyectos-lifecity.github.io/crm/lead.js';
+/* CRM de Life City: cada inscrito queda también como lead BIM en la colección leadsBim
+   (si falla, no bloquea la inscripción). Un documento por correo (id = bimright_ + SHA-256 del correo):
+   si alguien se inscribe dos veces no se duplica, y el Apps Script (registro/Code.gs) escribe el mismo id. */
+const CRM_CFG = 'https://proyectos-lifecity.github.io/crm/firebase-config.js';
 const PEND='bimright-crm-pendiente';
+const idCrm = async (correo) => { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(correo.toLowerCase()));
+ return 'bimright_' + [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 24) };
 const alCrm = async (nombre, correo) => {
- try { const { guardarLeadBim } = await import(CRM_URL);
-  await guardarLeadBim({ contacto: nombre, correo, tipo: 'Masterclass BIM RIGHT', origen: 'Masterclass BIM RIGHT – BIM NOW' });
+ try {
+  const { firebaseConfig, SDK } = await import(CRM_CFG);
+  const { initializeApp } = await import(`${SDK}/firebase-app.js`);
+  const fs = await import(`${SDK}/firebase-firestore.js`);
+  const db = fs.getFirestore(initializeApp(firebaseConfig, 'lc-bimright'));
+  const q = new URLSearchParams(location.search), utm = ['utm_source','utm_medium','utm_campaign'].map(k => q.get(k)).filter(Boolean).join(' / ');
+  await fs.setDoc(fs.doc(db, 'leadsBim', await idCrm(correo)), {
+   empresa: '', contacto: nombre.slice(0, 120), cargo: '', celular: '', correo: correo.toLowerCase().slice(0, 160), ciudad: '',
+   servicio: 'Otro', proyecto: '', tipo: 'Masterclass BIM RIGHT', area: 0, disciplinas: '', mensaje: '',
+   origen: 'Masterclass BIM RIGHT – BIM NOW', pagina: location.href.slice(0, 300), utm: utm.slice(0, 300), etapa: 'nuevo', creado: fs.serverTimestamp()
+  });
   try { localStorage.removeItem(PEND) } catch (_) {}
- } catch (e) { try { localStorage.setItem(PEND, JSON.stringify({ nombre, correo })) } catch (_) {} }
+ } catch (e) {
+  /* permission-denied = ya existe ese inscrito en el CRM (las reglas no dejan sobrescribir): no reintentar */
+  try { if (e && e.code === 'permission-denied') localStorage.removeItem(PEND); else localStorage.setItem(PEND, JSON.stringify({ nombre, correo })) } catch (_) {}
+ }
 };
 try { const pend = JSON.parse(localStorage.getItem(PEND) || 'null'); if (pend) alCrm(pend.nombre, pend.correo) } catch (e) {}
 const f=document.getElementById('reg'),err=document.getElementById('err'),send=document.getElementById('send');
@@ -312,7 +328,7 @@ f.addEventListener('submit',async(ev)=>{
  try{
   if(!f.empresa.value)alCrm(nombre,correo);
   if(REGISTRO_URL){
-   const body=new URLSearchParams({nombre,correo,empresa:f.empresa.value,origen:'landing'});
+   const body=new URLSearchParams({nombre,correo,empresa:f.empresa.value,origen:'landing',pagina:location.href,utm:['utm_source','utm_medium','utm_campaign'].map(k=>new URLSearchParams(location.search).get(k)).filter(Boolean).join(' / ')});
    await fetch(REGISTRO_URL,{method:'POST',mode:'no-cors',body});
    msg.textContent=first+', te enviamos la confirmación a '+correo+'. Si no la ves en unos minutos, revisa spam o promociones.';
   }else{

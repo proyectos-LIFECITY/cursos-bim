@@ -26,3 +26,17 @@ destinatario manda el correo a spam o cuarentena. Arreglo (una vez, en GoDaddy, 
 1. **SPF**: registro TXT en `@` → `v=spf1 include:_spf.google.com ~all`
 2. **DKIM**: Google Admin → Aplicaciones → Google Workspace → Gmail → *Autenticar correo electrónico* → generar
    registro (2048 bits) → copiar el TXT `google._domainkey` a GoDaddy → volver a Admin y pulsar *Iniciar autenticación*.
+
+## CRM de Life City
+Cada inscrito queda como lead en el CRM (Firestore `lifecity-crm-inv`, colección `leadsBim`, origen
+«Masterclass BIM RIGHT – BIM NOW»), con un documento por correo (`bimright_` + SHA-256 del correo), así que
+nunca se duplica aunque la persona se inscriba dos veces. Lo escriben dos caminos con el mismo id:
+
+1. **La landing**, desde el navegador, apenas se envía el formulario (activo ya, sin pasos extra).
+2. **El Apps Script** (`guardarEnCRM_` en `doPost`), de respaldo si el navegador bloquea Firestore. Marca la
+   columna **CRM** de la hoja. Para activarlo: pega el `Code.gs` nuevo y haz
+   **Implementar → Gestionar implementaciones → Editar → Nueva versión** (la URL `/exec` no cambia).
+
+**Inscritos anteriores**: tras pegar el código, elige `sincronizarCRM` y pulsa **Ejecutar** una vez (acepta el
+permiso de «conectarse a un servicio externo»). Sube al CRM a quienes se inscribieron antes del 3 dic 19:00, que
+es cuando la landing empezó a escribir al CRM, y marca el resto como «Sí (landing)».
