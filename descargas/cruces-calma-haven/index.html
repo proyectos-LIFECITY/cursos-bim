@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cruces críticos Calma Haven</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sala de coordinación BIM — preciso, técnico, sin adornos.
+   IDEA: mesa de revisión de interferencias: lista de incidencias, modelo al centro, hoja de decisión al lado.
+   PICTURE: la geometría REAL de Revit (sólidos triangulados y recortados por la caja de sección), girable, con el elemento en conflicto en rojo.
+   COLOUR/TYPE: verde Life City en la franja, visor grafito, rojo señal solo para el choque; Space Grotesk + Inter.
+   LAYOUT: lista · visor · decisión; se apilan en pantallas estrechas. */
+:root{color-scheme:light dark;--bg:light-dark(#f3f6f4,#0c110f);--panel:light-dark(#ffffff,#141c18);--ink:light-dark(#17201c,#e6ede9);--mute:light-dark(#5d6b64,#93a39b);--line:light-dark(#dbe3de,#25312b);--green:#1f6f43;--green2:light-dark(#e3f1e8,#18301f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;margin:0;text-wrap:balance}
+button,select,textarea{font:inherit;color:inherit}
+.top{background:var(--green);color:#fff;padding:14px max(2vw,16px);display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center}
+.top h1{font-size:clamp(20px,2.3vw,28px);line-height:1.1;font-weight:700}.top .sub{opacity:.85;font-size:13px}
+.prog{margin-left:auto;display:flex;align-items:center;gap:12px;font-size:14px}
+.bar{width:160px;height:8px;background:rgba(255,255,255,.25);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:#fff;width:0;transition:width .3s}
+.wrap{display:grid;grid-template-columns:270px minmax(0,1fr) 360px;height:calc(100vh - 66px);min-height:560px}
+.list{border-right:1px solid var(--line);overflow:auto;background:var(--panel)}
+.list h3{font-size:12px;color:var(--mute);font-weight:600;padding:12px 14px 4px;font-family:Inter}
+.it{display:grid;grid-template-columns:12px 1fr auto;gap:2px 10px;align-items:center;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:10px 14px;cursor:pointer;min-height:52px}
+.it:hover{background:var(--green2)}.it[aria-current=true]{background:var(--green2);box-shadow:inset 3px 0 0 var(--green)}
+.it b{font-family:"Space Grotesk";font-size:15px}.it small{grid-column:2/4;color:var(--mute);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.it .v{font-size:12.5px;color:var(--mute);white-space:nowrap}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--line);border:2px solid var(--mute)}.dot.ok{background:var(--green);border-color:var(--green)}
+.view{position:relative;background:#0e1512;overflow:hidden}.view canvas{display:block;width:100%;height:100%}
+.hud{position:absolute;left:14px;top:12px;right:14px;display:flex;justify-content:space-between;gap:10px;pointer-events:none;color:#e9f1ed}
+.hud h2{font-size:clamp(22px,2.4vw,34px);line-height:1.05}.hud p{margin:2px 0 0;font-size:13px;color:#a9bab1;max-width:60ch}
+.tools{display:flex;gap:6px;pointer-events:auto;flex-wrap:wrap;justify-content:flex-end;align-self:flex-start}
+.tools button{background:rgba(20,30,26,.85);border:1px solid #2e3d36;color:#e9f1ed;border-radius:8px;padding:8px 11px;cursor:pointer;min-height:38px;font-size:13px}
+.tools button[aria-pressed=true]{background:#1f6f43;border-color:#1f6f43}
+.legend{position:absolute;left:14px;bottom:12px;display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;color:#c8d5ce;max-width:72%}
+.legend span{display:flex;align-items:center;gap:5px}.legend i{width:12px;height:6px;border-radius:3px;display:inline-block}
+.tip{position:absolute;pointer-events:none;background:#fff;color:#111;border-radius:8px;padding:7px 10px;font-size:12.5px;box-shadow:0 6px 20px rgba(0,0,0,.35);display:none;max-width:280px}
+.load{position:absolute;inset:0;display:grid;place-items:center;color:#a9bab1;font-size:14px;pointer-events:none}
+.side{border-left:1px solid var(--line);background:var(--panel);overflow:auto;padding:16px 18px 24px}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:4px 0 14px}
+.facts div{background:var(--green2);border-radius:10px;padding:9px 10px}.facts b{display:block;font:600 19px/1.1 "Space Grotesk"}.facts small{color:var(--mute);font-size:12px}
+.lbl{font-size:12.5px;color:var(--mute);margin:12px 0 6px;font-weight:600}
+.pairs{width:100%;border-collapse:collapse;font-size:12.5px}.pairs td{padding:6px 4px;border-bottom:1px solid var(--line);vertical-align:top}.pairs td:last-child{text-align:right;white-space:nowrap}
+.pairs tr{cursor:pointer}.pairs tr:hover td{background:var(--green2)}
+.opts{display:grid;gap:6px}
+.opt{display:grid;grid-template-columns:20px 1fr;gap:8px;align-items:start;border:1px solid var(--line);border-radius:10px;padding:10px 11px;cursor:pointer;min-height:44px}
+.opt:has(input:checked){border-color:var(--green);background:var(--green2)}
+.opt input{margin:3px 0 0;accent-color:var(--green);width:16px;height:16px}.opt b{font-weight:600;font-size:14px;display:block}.opt small{color:var(--mute);font-size:12.5px;line-height:1.35;display:block}
+textarea{width:100%;min-height:76px;border:1px solid var(--line);border-radius:10px;padding:9px 10px;background:var(--bg);font-size:16px;resize:vertical}
+.row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.btn{border:0;border-radius:10px;padding:11px 16px;font-weight:600;cursor:pointer;min-height:44px}.btn.p{background:var(--green);color:#fff}.btn.s{background:var(--green2);color:var(--ink)}
+.msg{font-size:13px;color:var(--mute);margin-top:8px;min-height:20px}
+:focus-visible{outline:3px solid #6fb98f;outline-offset:2px}
+.ids{font-size:12px;color:var(--mute);overflow-wrap:anywhere;margin-top:10px}
+@media(max-width:1100px){.wrap{grid-template-columns:230px minmax(0,1fr);height:auto}.side{grid-column:1/3;border-left:0;border-top:1px solid var(--line)}.view{height:70vh}.list{max-height:70vh}}
+@media(max-width:700px){.wrap{grid-template-columns:minmax(0,1fr)}.list{order:3;max-height:none}.view{height:62vh}.side{grid-column:auto}.prog{margin-left:0}.legend{max-width:100%}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div><h1 id="hTitle">Incidencias de coordinación</h1><div class="sub" id="hSub"></div></div>
+  <div class="prog"><span id="progT">–</span><span class="bar"><i id="progB"></i></span></div>
+</header>
+<main class="wrap">
+  <nav class="list" id="list" aria-label="Incidencias"><h3>Incidencias · ↑ ↓ para recorrer</h3></nav>
+  <section class="view" id="view">
+    <div class="load" id="load">Cargando…</div>
+    <div class="hud"><div><h2 id="vTitle">—</h2><p id="vSub"></p></div>
+      <div class="tools">
+        <button id="bReset" type="button">Encuadrar</button>
+        <button id="bBeams" type="button" aria-pressed="true">Estructura</button>
+        <button id="bCtx" type="button" aria-pressed="true">Contexto</button>
+        <button id="bSpin" type="button" aria-pressed="false">Girar solo</button>
+      </div></div>
+    <div class="legend" id="legend"></div>
+    <div class="tip" id="tip"></div>
+  </section>
+  <aside class="side">
+    <div class="facts"><div><b id="fN">–</b><small>choques</small></div><div><b id="fV">–</b><small>litros en conflicto</small></div><div><b id="fE">–</b><small>elementos en la caja</small></div></div>
+    <div class="lbl">Pares en conflicto (clic para ubicar)</div>
+    <table class="pairs"><tbody id="pairs"></tbody></table>
+    <div class="lbl">¿Qué hacemos con esta incidencia?</div>
+    <form id="form"><div class="opts" id="opts"></div>
+      <div class="lbl">Nota para Claude (opcional)</div>
+      <textarea id="nota" placeholder="Ej.: bajar el conduit 10 cm y mantener el sanitario"></textarea>
+      <div class="row"><button class="btn p" type="submit">Guardar y siguiente</button><button class="btn s" type="button" id="bCopy">Copiar todas las instrucciones</button></div>
+      <div class="msg" id="msg" role="status"></div>
+    </form>
+    <div class="ids" id="ids"></div>
+  </aside>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+// Colores por sistema (Revit System/Service Type). Lo que no esté aquí recibe un color estable por nombre.
+const SYS={"Sanitario":"#d6a43a","Sanitario - Reciclaje":"#9c7a5b","Agua Lluvia":"#4a63d8","Ventilación":"#8bc34a","Agua fria":"#2fb5f0","Agua caliente sanitaria":"#ff8f1f","Tub. Hidraulica Reuso":"#26a69a","Protección contra incendios seca":"#c62828","ILUMINACION":"#9aa6ad","TOMAS":"#b7a8c9"};
+const PAL=["#5fa8d3","#e0a458","#7dce82","#c38ad6","#e07a7a","#62c6b5","#d4c15f"];
+const colorOf=(k,s)=>{if(k==="B"||k==="COL")return"#c9d3cd";if(SYS[s])return SYS[s];if(k==="C"||k==="CF"||k==="T"||k==="TF")return"#9aa6ad";let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;return PAL[h%PAL.length]};
+const KIND={C:"Conduit",CF:"Accesorio de conduit",T:"Bandeja",TF:"Accesorio de bandeja",P:"Tubería",PF:"Accesorio de tubería",PA:"Accesorio de red",D:"Ducto",DF:"Accesorio de ducto",B:"Viga",COL:"Columna"};
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=id=>document.getElementById(id);
+let CFG={},META=[],GEO={},cur=0,dec={},db=null,showBeams=true,showCtx=true,spin=false;
+// ---------- three
+const view=$("view"),renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setClearColor(0x0e1512);view.prepend(renderer.domElement);
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(40,1,0.02,200);
+scene.add(new THREE.HemisphereLight(0xffffff,0x1b2a22,0.85));const dl=new THREE.DirectionalLight(0xffffff,0.8);dl.position.set(3,6,4);scene.add(dl);
+const ctl=new THREE.OrbitControls(cam,renderer.domElement);ctl.enableDamping=true;ctl.dampingFactor=0.08;
+let grp=new THREE.Group();scene.add(grp);let pickables=[],marks=[];
+function size(){const w=view.clientWidth,h=view.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+const ro=new ResizeObserver(size);ro.observe(view);
+const b64=(s,T)=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new T(u.buffer)};
+// Revit (x,y,z) mm, relativo al centro de la caja -> three (x, z, -y) en metros
+function meshOf(e){const v=b64(e.v,Int16Array),ix=b64(e.i,Uint32Array),p=new Float32Array(v.length);
+  for(let j=0;j<v.length;j+=3){p[j]=v[j]/1000;p[j+1]=v[j+2]/1000;p[j+2]=-v[j+1]/1000}
+  const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.BufferAttribute(p,3));g.setIndex(new THREE.BufferAttribute(ix,1));g.computeVertexNormals();return g}
+function material(e){const struct=e.k==="B"||e.k==="COL",hot=!!e.hot,col=hot&&(e.k==="C"||e.k==="CF"||e.k==="T"||e.k==="TF")?"#ff2d55":colorOf(e.k,e.s);
+  const op=struct?0.22:hot?1:(showCtx?0.85:0.08);
+  return new THREE.MeshStandardMaterial({color:col,roughness:.55,metalness:.05,transparent:op<1,opacity:op,depthWrite:op>0.5,emissive:hot?col:0,emissiveIntensity:hot?0.3:0,side:THREE.DoubleSide})}
+function clear(){scene.remove(grp);grp.traverse(o=>{o.geometry&&o.geometry.dispose();o.material&&o.material.dispose&&o.material.dispose()});grp=new THREE.Group();scene.add(grp);pickables=[];marks=[]}
+function build(code,keepCam){const g=GEO[code],m=META.find(x=>x.code===code);if(!g)return;
+  const pc=cam.position.clone(),pt=ctl.target.clone();clear();const used={};
+  for(const e of g.el){const ms=new THREE.Mesh(meshOf(e),material(e));ms.userData=e;
+    if(e.k==="B"||e.k==="COL"){ms.userData.beam=1;ms.visible=showBeams}else{pickables.push(ms);if(e.k==="P"||e.k==="PF")used[e.s||"Sin sistema"]=colorOf(e.k,e.s)}
+    grp.add(ms)}
+  const h=g.half.map(v=>v/1000),bx=new THREE.Box3(new THREE.Vector3(-h[0],-h[2],-h[1]),new THREE.Vector3(h[0],h[2],h[1]));grp.add(new THREE.Box3Helper(bx,0x3c5a4b));
+  for(const p of m.pairs){const r=new THREE.Mesh(new THREE.TorusGeometry(0.09,0.012,10,32),new THREE.MeshBasicMaterial({color:0xffffff}));
+    r.position.set(p[3]-m.ctr[0],p[5]-m.ctr[2],-(p[4]-m.ctr[1]));grp.add(r);marks.push(r)}
+  $("legend").innerHTML='<span><i style="background:#ff2d55"></i>'+esc(CFG.grupoB||"B")+' en conflicto</span><span><i style="background:#9aa6ad"></i>Otro '+esc((CFG.grupoB||"").toLowerCase())+'</span>'+Object.entries(used).map(([s,c])=>`<span><i style="background:${c}"></i>${esc(s)}</span>`).join("")+'<span><i style="background:#fff"></i>Punto de choque</span>';
+  $("fE").textContent=g.el.length;
+  if(keepCam){cam.position.copy(pc);ctl.target.copy(pt);ctl.update()}else{const r=bx.min.distanceTo(bx.max)/2;ctl.target.set(0,0,0);cam.position.set(1,.75,1.1).normalize().multiplyScalar(r*2.2);ctl.update()}}
+let t0=performance.now();
+(function loop(t){requestAnimationFrame(loop);const k=(t-t0)/1000;marks.forEach(m=>{m.lookAt(cam.position);const s=1+0.25*Math.sin(k*4);m.scale.set(s,s,s)});ctl.autoRotate=spin;ctl.autoRotateSpeed=1.2;ctl.update();renderer.render(scene,cam)})(t0);
+const ray=new THREE.Raycaster(),mv=new THREE.Vector2(),tip=$("tip");
+renderer.domElement.addEventListener("pointermove",e=>{const r=renderer.domElement.getBoundingClientRect();mv.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(mv,cam);
+  const h=ray.intersectObjects(pickables,false)[0];if(!h){tip.style.display="none";return}const u=h.object.userData;
+  tip.innerHTML=`<b>${esc(KIND[u.k]||u.k)}${u.hot?" · en conflicto":""}</b><br>${esc(u.s||"Sin sistema")} ${esc(u.z)}<br><span style="color:#555">${esc(u.t)}</span><br><span style="color:#777">ID ${esc(u.id)} · ${u.src==="HOST"?"modelo anfitrión":esc(u.src)}</span>`;
+  tip.style.display="block";tip.style.left=Math.min(e.clientX-r.left+14,r.width-290)+"px";tip.style.top=(e.clientY-r.top+14)+"px"});
+renderer.domElement.addEventListener("pointerleave",()=>tip.style.display="none");
+// ---------- geometría por incidencia (carga perezosa)
+async function loadGeo(code){if(GEO[code])return;$("load").style.display="grid";$("load").textContent="Cargando geometría de Revit…";
+  const r=await fetch("geom/"+encodeURIComponent(code)+".json");if(!r.ok)throw new Error("HTTP "+r.status);GEO[code]=await r.json();$("load").style.display="none"}
+// ---------- UI
+const fmtL=v=>(v/1000).toLocaleString("es-CO",{maximumFractionDigits:2});
+function renderList(){$("list").querySelectorAll(".it").forEach(n=>n.remove());
+  $("list").insertAdjacentHTML("beforeend",META.map((m,i)=>`<button class="it" type="button" data-i="${i}" aria-current="${i===cur}"><span class="dot ${dec[m.code]?"ok":""}"></span><b>${esc(m.code)}</b><span class="v">${fmtL(m.cm3)} L</span><small>${esc(m.nivel)} · ${esc(m.grupoA.join(", "))}</small></button>`).join(""));
+  const n=META.filter(m=>dec[m.code]).length;$("progT").textContent=`${n} de ${META.length} con instrucción`;$("progB").style.width=(100*n/META.length)+"%"}
+async function select(i){cur=(i+META.length)%META.length;const m=META[cur];
+  $("vTitle").textContent=m.code;$("vSub").textContent=`${m.nivel} · ${m.grupoA.join(", ")} vs ${m.grupoB.join(", ")}${m.ref&&m.ref.length?" · "+m.ref.join(", ")+" en el reporte":""}`;
+  $("fN").textContent=m.n;$("fV").textContent=fmtL(m.cm3);$("fE").textContent="–";
+  $("pairs").innerHTML=m.pairs.map((p,j)=>`<tr data-j="${j}"><td>${esc(p[0])}<br><span style="color:var(--mute)">vs ${esc(p[1])}</span></td><td>${Number(p[2]).toLocaleString("es-CO")} cm³</td></tr>`).join("");
+  const d=dec[m.code]||{};$("opts").innerHTML=CFG.acciones.map(a=>`<label class="opt"><input type="radio" name="acc" value="${esc(a[0])}" ${d.accion===a[0]?"checked":""}><span><b>${esc(a[1])}</b><small>${esc(a[2])}</small></span></label>`).join("");
+  $("nota").value=d.nota||"";$("msg").textContent=d.accion?"Instrucción guardada. Puedes cambiarla.":"";
+  $("ids").textContent=`IDs ${CFG.grupoB}: ${m.idsB.join(", ")} · IDs ${CFG.grupoA}: ${m.idsA.join(", ")}`;
+  renderList();try{history.replaceState(null,"","#"+m.code.toLowerCase())}catch(e){}
+  try{await loadGeo(m.code);if(META[cur]===m)build(m.code)}catch(e){$("load").style.display="grid";$("load").textContent="No se pudo cargar la geometría de "+m.code}}
+$("list").addEventListener("click",e=>{const b=e.target.closest(".it");if(b)select(+b.dataset.i)});
+$("pairs").addEventListener("click",e=>{const tr=e.target.closest("tr");if(!tr)return;const r=marks[+tr.dataset.j];if(!r)return;ctl.target.copy(r.position);cam.position.copy(r.position).add(new THREE.Vector3(.6,.45,.7));ctl.update()});
+addEventListener("keydown",e=>{if(e.target.closest("textarea,input"))return;if(e.key==="ArrowDown"){e.preventDefault();select(cur+1)}if(e.key==="ArrowUp"){e.preventDefault();select(cur-1)}});
+$("bReset").onclick=()=>build(META[cur].code,false);
+$("bBeams").onclick=e=>{showBeams=!showBeams;e.currentTarget.setAttribute("aria-pressed",showBeams);grp.children.forEach(o=>{if(o.userData&&o.userData.beam)o.visible=showBeams})};
+$("bCtx").onclick=e=>{showCtx=!showCtx;e.currentTarget.setAttribute("aria-pressed",showCtx);build(META[cur].code,true)};
+$("bSpin").onclick=e=>{spin=!spin;e.currentTarget.setAttribute("aria-pressed",spin)};
+async function save(code,data){dec[code]=data;try{localStorage.setItem("lc_dec_"+(CFG.proyecto||""),JSON.stringify(dec))}catch(e){}
+  if(db){await db.collection("decisiones").doc(code).set(data);return"Guardado. Claude ya puede leerlo."}return"Guardado solo en este navegador: usa «Copiar todas las instrucciones» y pégalas en el chat."}
+$("form").addEventListener("submit",async e=>{e.preventDefault();const m=META[cur],acc=(new FormData(e.target)).get("acc");
+  if(!acc){$("msg").textContent="Elige una opción primero.";return}
+  const data={code:m.code,accion:acc,accionTexto:CFG.acciones.find(a=>a[0]===acc)[1],nota:$("nota").value.trim(),nivel:m.nivel,ts:new Date().toLocaleString("es-CO")};
+  try{$("msg").textContent=await save(m.code,data);renderList();setTimeout(()=>select(cur+1),450)}catch(err){$("msg").textContent="No se pudo guardar en la base: "+err.message}});
+$("bCopy").onclick=async()=>{const txt=`Instrucciones de coordinación · ${CFG.proyecto} (${CFG.titulo})\n`+META.map(m=>{const d=dec[m.code];return`${m.code} (${m.nivel}): ${d?d.accionTexto+(d.nota?" — "+d.nota:""):"sin instrucción"}`}).join("\n");
+  try{await navigator.clipboard.writeText(txt);$("msg").textContent="Copiado. Pégalo en el chat con Claude."}catch(e){$("msg").textContent="No se pudo copiar automáticamente."}};
+// ---------- arranque
+(async()=>{const tm=setTimeout(()=>{$("load").textContent="Está tardando; recarga si no aparece."},10000);
+  try{const j=await fetch("meta.json").then(r=>r.json());CFG=j.config;META=j.items;clearTimeout(tm)}catch(e){$("load").textContent="No se pudieron cargar los datos.";return}
+  $("hTitle").textContent=CFG.titulo;$("hSub").textContent=CFG.subtitulo;document.title=CFG.titulo;
+  try{dec=JSON.parse(localStorage.getItem("lc_dec_"+(CFG.proyecto||""))||"{}")}catch(e){}
+  const h=location.hash.slice(1).toUpperCase(),hi=META.findIndex(x=>x.code===h);select(hi<0?0:hi);
+  try{db=window.claude&&claude.use?await claude.use("db"):null}catch(e){db=null}
+  if(db){try{db.collection("decisiones").onSnapshot(snap=>{const docs=snap.docs||snap;docs.forEach(d=>{const v=d.data?d.data():d;if(v&&v.code)dec[v.code]=v});renderList()},()=>{})}catch(e){}}})();
+}
+</script>
+</body>
+</html>
