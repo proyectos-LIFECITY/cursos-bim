@@ -13,6 +13,7 @@ const CONFIG = {
   fechaTexto: 'viernes 4 de diciembre de 2026, 12:00 m. (hora Colombia)',
   calendario: 'https://calendar.google.com/calendar/event?action=TEMPLATE&tmeid=MWNkZHJuN3RiMzBpczZ2NnA3NDZjdm11amogcHJveWVjdG9zQGxpZmVjaXR5LmNvbS5jbw&tmsrc=proyectos%40lifecity.com.co',
   dashboard: 'https://proyectos-lifecity.github.io/cursos-bim/#descargas',
+  meet: 'https://meet.google.com/fmj-mkkr-may',
   landing: 'https://proyectos-lifecity.github.io/cursos-bim/bim-right-bim-now/',
   remitente: 'Life City BIM Management Hub',
   responderA: 'proyectos@lifecity.com.co',
@@ -90,8 +91,8 @@ function enviarCorreo_(nombre, correo) {
           <tr><td style="border-top:1px solid #0e1714;padding:8px 0;color:#4d5a55">Modalidad</td><td style="border-top:1px solid #0e1714;padding:8px 0">Virtual y gratuita</td></tr>
           <tr><td style="border-top:1px solid #0e1714;border-bottom:1px solid #0e1714;padding:8px 0;color:#4d5a55">Temario</td><td style="border-top:1px solid #0e1714;border-bottom:1px solid #0e1714;padding:8px 0">Coordinación en Revit · BIMvision e IFC · Plugins propios en Revit · Revit + Claude vía MCP</td></tr>
         </table>
-        <p style="margin:0 0 10px"><b>1.</b> Guarda el evento en tu calendario. El enlace de conexión está dentro del evento.</p>
-        <p style="margin:0 0 18px"><a href="${CONFIG.calendario}" style="display:inline-block;background:#0b6b45;color:#ffffff;text-decoration:none;font-weight:bold;padding:12px 20px">Agregar a mi calendario</a></p>
+        <p style="margin:0 0 10px"><b>1.</b> Guarda el evento en tu calendario. Trae el enlace de conexión: <a href="${CONFIG.meet}" style="color:#0b6b45;font-weight:bold">${CONFIG.meet}</a></p>
+        <p style="margin:0 0 18px"><a target="_blank" href="${CONFIG.calendario}"><img border="0" src="https://calendar.google.com/calendar/images/ext/gc_button1_es-419.gif" alt="Google Calendar"></a></p>
         <p style="margin:0 0 10px"><b>2.</b> Entra al dashboard del curso BIM: videos de Revit, MEP, coordinación y Navisworks, y las descargas del Clash Resolver: el dashboard 3D de cruces críticos de Calma Haven y las skills de Claude.</p>
         <p style="margin:0 0 18px"><a href="${CONFIG.dashboard}" style="display:inline-block;border:2px solid #0b6b45;color:#0b6b45;text-decoration:none;font-weight:bold;padding:10px 18px">Abrir el dashboard y las descargas</a></p>
         <p style="margin:0;color:#4d5a55;font-size:13px">Conéctate 5 minutos antes. Si tienes preguntas, responde a este correo.<br>Juan David Barona · Life City BIM Management Hub · Cali, Colombia</p>
@@ -100,7 +101,7 @@ function enviarCorreo_(nombre, correo) {
   </div>`;
   const texto = `Hola ${nombre.split(' ')[0]}, tu inscripción a la masterclass ${CONFIG.evento} quedó confirmada.\n\n` +
     `Fecha: ${CONFIG.fechaTexto}\nModalidad: virtual y gratuita\n\n` +
-    `Agrega el evento a tu calendario (el enlace de conexión está dentro): ${CONFIG.calendario}\n\n` +
+    `Agrega el evento a tu calendario: ${CONFIG.calendario}\nEnlace de conexión (Google Meet): ${CONFIG.meet}\n\n` +
     `Dashboard del curso BIM y descargas del Clash Resolver (cruces críticos de Calma Haven y skills de Claude): ${CONFIG.dashboard}\n\n` +
     `Juan David Barona · Life City BIM Management Hub`;
   MailApp.sendEmail({

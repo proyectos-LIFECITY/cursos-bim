@@ -18,3 +18,11 @@ Si cambias el código después, usa **Implementar → Gestionar implementaciones
 ## Límites
 
 Una cuenta de Google Workspace puede enviar unos 1.500 correos al día con MailApp (una cuenta gmail.com gratuita, unos 100). Los correos repetidos no se duplican en la hoja, pero sí reciben el correo otra vez.
+
+## Si el correo sale en «Enviados» pero no llega
+lifecity.com.co tiene DMARC `p=quarantine` pero no tiene SPF ni DKIM publicados, así que Gmail/Workspace del
+destinatario manda el correo a spam o cuarentena. Arreglo (una vez, en GoDaddy, que administra el DNS):
+
+1. **SPF**: registro TXT en `@` → `v=spf1 include:_spf.google.com ~all`
+2. **DKIM**: Google Admin → Aplicaciones → Google Workspace → Gmail → *Autenticar correo electrónico* → generar
+   registro (2048 bits) → copiar el TXT `google._domainkey` a GoDaddy → volver a Admin y pulsar *Iniciar autenticación*.
